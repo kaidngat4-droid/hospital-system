@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}🏢 الأقسام{% endblock %}
+{% block page_title %}🏢 أقسام المستشفى{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="stats-grid">
+        {% set icons = ['🚑', '🫀', '🔪', '👶', '🤰', '🦴', '❤️', '🧪', '💊', '🩻'] %}
+        {% for dept in departments %}
+        <div class="stat-card 
+            {% if loop.index % 8 == 1 %}blue
+            {% elif loop.index % 8 == 2 %}green
+            {% elif loop.index % 8 == 3 %}orange
+            {% elif loop.index % 8 == 4 %}red
+            {% elif loop.index % 8 == 5 %}purple
+            {% elif loop.index % 8 == 6 %}pink
+            {% elif loop.index % 8 == 7 %}teal
+            {% else %}indigo{% endif %}
+            animate-fade-in" style="text-align:center;">
+            <div class="stat-icon" style="margin:0 auto 12px; font-size:32px;">{{ icons[loop.index0 % 10] }}</div>
+            <h3 style="color:var(--gray-800); margin-bottom:8px;">{{ dept.name }}</h3>
+            <p style="color:var(--gray-500); font-size:13px; margin-bottom:16px;">{{ dept.name_en or '' }}</p>
+            <div style="display:flex; justify-content:center; gap:24px; padding-top:16px; border-top:1px solid var(--gray-100);">
+                <div>
+                    <div style="font-size:24px; font-weight:700; color:var(--primary);">{{ dept.doctors_count or 0 }}</div>
+                    <div style="font-size:12px; color:var(--gray-500);">👨‍⚕️ طبيب</div>
+                </div>
+                <div>
+                    <div style="font-size:24px; font-weight:700; color:var(--primary);">{{ dept.rooms_count or 0 }}</div>
+                    <div style="font-size:12px; color:var(--gray-500);">🛏️ غرفة</div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card" style="grid-column:1/-1;">
+            <div class="empty-state"><p>🏢 لا توجد أقسام مسجلة</p></div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

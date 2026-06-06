@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}➕ زيارة جديدة{% endblock %}
+{% block page_title %}➕ إضافة زيارة طبية{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="card-title">📝 بيانات الزيارة الطبية</div>
+        <form method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>👤 المريض *</label>
+                    <select name="patient_id" class="form-control" required>
+                        <option value="">🔽 اختر المريض...</option>
+                        {% for p in patients %}
+                        <option value="{{ p.id }}">{{ p.patient_id }} - {{ p.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>👨‍⚕️ الطبيب *</label>
+                    <select name="doctor_id" class="form-control" required>
+                        <option value="">🔽 اختر الطبيب...</option>
+                        {% for d in doctors %}
+                        <option value="{{ d.id }}">{{ d.full_name }} - {{ d.specialty }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>📅 تاريخ الزيارة</label>
+                <input type="date" name="visit_date" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>📝 الشكوى الرئيسية</label>
+                <textarea name="chief_complaint" class="form-control" placeholder="وصف الشكوى الرئيسية..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>🔬 التشخيص</label>
+                <textarea name="diagnosis" class="form-control" placeholder="التشخيص الطبي..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>💊 العلاج المقترح</label>
+                <textarea name="treatment" class="form-control" placeholder="خطة العلاج..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>📝 ملاحظات</label>
+                <textarea name="notes" class="form-control" placeholder="ملاحظات إضافية..."></textarea>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-success">💾 حفظ الزيارة</button>
+                <a href="/visits" class="btn btn-outline">❌ إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

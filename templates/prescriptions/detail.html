@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}💊 وصفة {{ prescription.prescription_code }}{% endblock %}
+{% block page_title %}💊 تفاصيل الوصفة الإلكترونية{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- رأس الوصفة -->
+    <div class="card" style="background: linear-gradient(135deg, #00c853, #009624); color: white;">
+        <div class="d-flex justify-between align-center">
+            <div>
+                <h2>💊 وصفة طبية</h2>
+                <p>الكود: <strong>{{ prescription.prescription_code }}</strong></p>
+            </div>
+            <a href="/prescriptions/{{ prescription.id }}/print" class="btn" style="background:rgba(255,255,255,0.2); color:white;" target="_blank">🖨️ طباعة</a>
+        </div>
+    </div>
+
+    <!-- معلومات -->
+    <div class="form-row">
+        <div class="card">
+            <div class="card-title">👤 المريض</div>
+            <p><strong>{{ prescription.patient_name }}</strong></p>
+        </div>
+        <div class="card">
+            <div class="card-title">👨‍⚕️ الطبيب</div>
+            <p><strong>{{ prescription.doctor_name }}</strong></p>
+        </div>
+    </div>
+
+    {% if prescription.diagnosis %}
+    <div class="card"><div class="card-title">🔬 التشخيص</div><p>{{ prescription.diagnosis }}</p></div>
+    {% endif %}
+
+    <!-- الأدوية -->
+    <div class="card">
+        <div class="card-title">💊 الأدوية الموصوفة</div>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>💊 الدواء</th><th>📏 الجرعة</th><th>⏰ التكرار</th><th>📅 المدة</th></tr></thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td><strong>{{ item.medication_name }}</strong></td>
+                        <td>{{ item.dosage or '-' }}</td>
+                        <td>{{ item.frequency or '-' }}</td>
+                        <td>{{ item.duration or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if prescription.instructions %}
+    <div class="card"><div class="card-title">📝 تعليمات</div><p>{{ prescription.instructions }}</p></div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}✏️ تعديل - {{ patient.full_name }}{% endblock %}
+{% block page_title %}✏️ تعديل بيانات المريض{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="card-title">📝 تعديل بيانات: {{ patient.full_name }}</div>
+        <form method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>الاسم الكامل <span style="color:red;">*</span></label>
+                    <input type="text" name="full_name" class="form-control" value="{{ patient.full_name }}" required>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الميلاد</label>
+                    <input type="date" name="birth_date" class="form-control" value="{{ patient.birth_date or '' }}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>الجنس</label>
+                    <select name="gender" class="form-control">
+                        <option value="">🔽 اختر الجنس...</option>
+                        <option value="ذكر" {% if patient.gender == 'ذكر' %}selected{% endif %}>👨 ذكر</option>
+                        <option value="أنثى" {% if patient.gender == 'أنثى' %}selected{% endif %}>👩 أنثى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" name="phone" class="form-control" value="{{ patient.phone or '' }}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>فصيلة الدم</label>
+                    <select name="blood_type" class="form-control">
+                        <option value="">🔽 اختر فصيلة الدم...</option>
+                        {% for bt in ['A+','A-','B+','B-','O+','O-','AB+','AB-'] %}
+                        <option value="{{ bt }}" {% if patient.blood_type == bt %}selected{% endif %}>🩸 {{ bt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>العنوان</label>
+                    <input type="text" name="address" class="form-control" value="{{ patient.address or '' }}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>الحساسية</label>
+                    <input type="text" name="allergies" class="form-control" value="{{ patient.allergies or '' }}">
+                </div>
+                <div class="form-group">
+                    <label>الأمراض المزمنة</label>
+                    <input type="text" name="chronic_diseases" class="form-control" value="{{ patient.chronic_diseases or '' }}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>جهة اتصال للطوارئ</label>
+                    <input type="text" name="emergency_contact" class="form-control" value="{{ patient.emergency_contact or '' }}">
+                </div>
+                <div class="form-group">
+                    <label>هاتف الطوارئ</label>
+                    <input type="tel" name="emergency_phone" class="form-control" value="{{ patient.emergency_phone or '' }}">
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-success">💾 حفظ التعديلات</button>
+                <a href="/patients/{{ patient.id }}" class="btn btn-outline">🔙 رجوع</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

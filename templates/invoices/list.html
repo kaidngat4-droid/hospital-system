@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}💰 الفواتير{% endblock %}
+{% block page_title %}💰 إدارة الفواتير{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="card-title">💰 قائمة الفواتير ({{ invoices|length }})</div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>🔢 رقم</th>
+                        <th>👤 المريض</th>
+                        <th>💰 الإجمالي</th>
+                        <th>💵 المدفوع</th>
+                        <th>📉 الخصم</th>
+                        <th>📋 الحالة</th>
+                        <th>💳 الدفع</th>
+                        <th>📅 التاريخ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in invoices %}
+                    <tr>
+                        <td><span class="badge badge-primary">#{{ i.id }}</span></td>
+                        <td><strong>{{ i.patient_name }}</strong></td>
+                        <td><strong>{{ i.total_amount }} ريال</strong></td>
+                        <td style="color:green;">{{ i.paid_amount }} ريال</td>
+                        <td>{{ i.discount }} ريال</td>
+                        <td>
+                            {% if i.status == 'paid' %}
+                            <span class="badge badge-success">✅ مدفوع</span>
+                            {% elif i.status == 'partial' %}
+                            <span class="badge badge-warning">💳 جزئي</span>
+                            {% else %}
+                            <span class="badge badge-danger">⏳ غير مدفوع</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ i.payment_method or '-' }}</td>
+                        <td>{{ i.created_at[:10] if i.created_at else '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8"><div class="empty-state"><p>💰 لا توجد فواتير</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

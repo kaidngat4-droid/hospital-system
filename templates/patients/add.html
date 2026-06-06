@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}➕ إضافة مريض - نظام المستشفى{% endblock %}
+{% block page_title %}➕ إضافة مريض جديد{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="card-title">
+            📝 بيانات المريض الجديد
+        </div>
+        <form method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>الاسم الكامل <span style="color:red;">*</span></label>
+                    <input type="text" name="full_name" class="form-control" placeholder="أدخل الاسم الكامل" required>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الميلاد</label>
+                    <input type="date" name="birth_date" class="form-control">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>الجنس</label>
+                    <select name="gender" class="form-control">
+                        <option value="">🔽 اختر الجنس...</option>
+                        <option value="ذكر">👨 ذكر</option>
+                        <option value="أنثى">👩 أنثى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" name="phone" class="form-control" placeholder="07XXXXXXXX">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>فصيلة الدم</label>
+                    <select name="blood_type" class="form-control">
+                        <option value="">🔽 اختر فصيلة الدم...</option>
+                        <option value="A+">🩸 A+</option>
+                        <option value="A-">🩸 A-</option>
+                        <option value="B+">🩸 B+</option>
+                        <option value="B-">🩸 B-</option>
+                        <option value="O+">🩸 O+</option>
+                        <option value="O-">🩸 O-</option>
+                        <option value="AB+">🩸 AB+</option>
+                        <option value="AB-">🩸 AB-</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>العنوان</label>
+                    <input type="text" name="address" class="form-control" placeholder="عنوان السكن">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>الحساسية</label>
+                    <input type="text" name="allergies" class="form-control" placeholder="أي حساسية معروفة">
+                </div>
+                <div class="form-group">
+                    <label>الأمراض المزمنة</label>
+                    <input type="text" name="chronic_diseases" class="form-control" placeholder="أمراض مزمنة إن وجدت">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>جهة اتصال للطوارئ</label>
+                    <input type="text" name="emergency_contact" class="form-control" placeholder="اسم شخص للاتصال به">
+                </div>
+                <div class="form-group">
+                    <label>هاتف الطوارئ</label>
+                    <input type="tel" name="emergency_phone" class="form-control" placeholder="رقم هاتف الطوارئ">
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-success">💾 حفظ المريض</button>
+                <a href="/patients" class="btn btn-outline">❌ إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

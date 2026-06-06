@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}💾 النسخ الاحتياطي{% endblock %}
+{% block page_title %}💾 إدارة النسخ الاحتياطي{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- إحصائيات -->
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon">📦</div>
+            <div class="stat-number">{{ backups|length }}</div>
+            <div class="stat-label">نسخة احتياطية</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">💾</div>
+            <div class="stat-number">{{ total_size_mb }}</div>
+            <div class="stat-label">المساحة (MB)</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon">📅</div>
+            <div class="stat-number">{{ last_backup or 'لا يوجد' }}</div>
+            <div class="stat-label">آخر نسخة</div>
+        </div>
+    </div>
+
+    <!-- أزرار التحكم -->
+    <div class="card">
+        <div class="card-title">⚡ إجراءات سريعة</div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/backup/create" class="btn btn-success">➕ إنشاء نسخة الآن</a>
+            <a href="/backup/export/patients" class="btn btn-primary">👥 تصدير المرضى CSV</a>
+            <a href="/backup/export/medications" class="btn btn-info">💊 تصدير الأدوية CSV</a>
+            <a href="/backup/export/invoices" class="btn btn-warning">💰 تصدير الفواتير CSV</a>
+            <a href="/backup/export-all" class="btn btn-purple">📦 تصدير كامل JSON</a>
+        </div>
+    </div>
+
+    <!-- قائمة النسخ -->
+    <div class="card">
+        <div class="card-title">📁 النسخ الاحتياطية</div>
+        {% if backups %}
+        <div class="table-container">
+            <table>
+                <thead><tr><th>📦 الملف</th><th>📏 الحجم</th><th>📅 التاريخ</th><th>⚡ إجراءات</th></tr></thead>
+                <tbody>
+                    {% for b in backups %}
+                    <tr>
+                        <td><strong>{{ b.filename }}</strong></td>
+                        <td>{{ "%.1f"|format(b.size / 1048576) }} MB</td>
+                        <td>{{ b.date }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="/backup/download/{{ b.filename }}" class="btn btn-sm btn-primary">⬇️ تحميل</a>
+                                <a href="/backup/restore/{{ b.filename }}" class="btn btn-sm btn-warning" onclick="return confirm('هل أنت متأكد من استعادة هذه النسخة؟ سيتم استبدال البيانات الحالية.')">🔄 استعادة</a>
+                                <a href="/backup/delete/{{ b.filename }}" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من حذف هذه النسخة؟')">🗑️ حذف</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>📦 لا توجد نسخ احتياطية</p>
+            <a href="/backup/create" class="btn btn-success mt-2">إنشاء أول نسخة</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- إعدادات النسخ التلقائي -->
+    <div class="card">
+        <div class="card-title">⚙️ إعدادات النسخ التلقائي</div>
+        <form method="POST" action="/backup/settings">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>🔄 نسخ تلقائي</label>
+                    <select name="auto_backup" class="form-control">
+                        <option value="1" {% if config.auto_backup %}selected{% endif %}>✅ مفعل</option>
+                        <option value="0" {% if not config.auto_backup %}selected{% endif %}>❌ معطل</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>⏰ الفترة (ساعات)</label>
+                    <input type="number" name="backup_interval" class="form-control" value="{{ config.backup_interval_hours or 24 }}" min="1" max="168">
+                </div>
+                <div class="form-group">
+                    <label>📦 الحد الأقصى للنسخ</label>
+                    <input type="number" name="max_backups" class="form-control" value="{{ config.max_backups or 30 }}" min="5" max="100">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">💾 حفظ الإعدادات</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

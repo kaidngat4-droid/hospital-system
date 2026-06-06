@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}❌ 404 - غير موجود{% endblock %}
+{% block page_title %}❌ خطأ{% endblock %}
+{% block content %}
+<div style="text-align:center; padding:80px 20px;">
+    <div style="font-size:100px;">🔍</div>
+    <h2 style="font-size:28px; color:var(--gray-800); margin:20px 0;">الصفحة غير موجودة</h2>
+    <p style="color:var(--gray-500); font-size:16px; margin-bottom:30px;">عذراً، الصفحة التي تبحث عنها غير موجودة</p>
+    <a href="/dashboard" class="btn btn-primary btn-lg">🏠 العودة للرئيسية</a>
+</div>
+{% endblock %}

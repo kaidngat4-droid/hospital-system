@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}👨‍⚕️ الأطباء{% endblock %}
+{% block page_title %}👨‍⚕️ فريق الأطباء{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="card-title">👨‍⚕️ قائمة الأطباء ({{ doctors|length }})</div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>👨‍⚕️ الطبيب</th>
+                        <th>🎯 التخصص</th>
+                        <th>🏢 القسم</th>
+                        <th>📞 الهاتف</th>
+                        <th>📧 البريد</th>
+                        <th>⭐ الخبرة</th>
+                        <th>⚡ إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in doctors %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-center gap-2">
+                                <div style="width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg, #1a73e8, #7c4dff); display:flex; align-items:center; justify-content:center; font-size:18px; color:white; flex-shrink:0;">
+                                    👨‍⚕️
+                                </div>
+                                <strong>{{ d.full_name }}</strong>
+                            </div>
+                        </td>
+                        <td><span class="badge badge-info">{{ d.specialty }}</span></td>
+                        <td>{{ d.department_name or '-' }}</td>
+                        <td>{{ d.phone or '-' }}</td>
+                        <td>{{ d.email or '-' }}</td>
+                        <td><span class="badge badge-warning">⭐ {{ d.experience_years }} سنة</span></td>
+                        <td>
+                            <a href="/doctors/{{ d.id }}" class="btn btn-sm btn-primary">👁️ عرض</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state"><p>👨‍⚕️ لا يوجد أطباء مسجلين</p></div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

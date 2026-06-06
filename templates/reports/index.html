@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}📈 التقارير والإحصائيات{% endblock %}
+{% block page_title %}📈 التقارير والإحصائيات{% endblock %}
+
+{% block extra_css %}
+<style>
+.chart-box {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 24px;
+}
+.chart-box h3 {
+    margin-bottom: 20px;
+    color: #1a73e8;
+    font-weight: 700;
+}
+canvas { max-height: 350px; }
+.report-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+.report-card:hover {
+    border-color: #1a73e8;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(26,115,232,0.15);
+}
+.report-card .icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+.report-card h4 {
+    color: #333;
+    margin-bottom: 4px;
+}
+.report-card small {
+    color: #666;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- ملخص سريع -->
+    <div class="stats-grid">
+        <div class="stat-card blue" id="totalPatients"><div class="stat-icon">👥</div><div class="stat-number">--</div><div class="stat-label">المرضى</div></div>
+        <div class="stat-card green" id="totalDoctors"><div class="stat-icon">👨‍⚕️</div><div class="stat-number">--</div><div class="stat-label">الأطباء</div></div>
+        <div class="stat-card orange" id="todayApps"><div class="stat-icon">📅</div><div class="stat-number">--</div><div class="stat-label">مواعيد اليوم</div></div>
+        <div class="stat-card red" id="pendingLabs"><div class="stat-icon">🧪</div><div class="stat-number">--</div><div class="stat-label">تحاليل معلقة</div></div>
+        <div class="stat-card purple" id="scheduledOps"><div class="stat-icon">🔪</div><div class="stat-number">--</div><div class="stat-label">عمليات مجدولة</div></div>
+        <div class="stat-card teal" id="lowStock"><div class="stat-icon">⚠️</div><div class="stat-number">--</div><div class="stat-label">أدوية منخفضة</div></div>
+    </div>
+
+    <!-- رسوم بيانية -->
+    <div class="form-row">
+        <div class="chart-box" style="flex:2;">
+            <h3>📈 المرضى الجدد حسب الشهر</h3>
+            <canvas id="patientsByMonth"></canvas>
+        </div>
+        <div class="chart-box" style="flex:1;">
+            <h3>🥧 توزيع المواعيد</h3>
+            <canvas id="appointmentsPie"></canvas>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="chart-box" style="flex:1;">
+            <h3>🏥 الزيارات حسب القسم</h3>
+            <canvas id="visitsByDept"></canvas>
+        </div>
+        <div class="chart-box" style="flex:1;">
+            <h3>💊 حالة المخزون</h3>
+            <canvas id="stockStatus"></canvas>
+        </div>
+        <div class="chart-box" style="flex:1;">
+            <h3>🔪 العمليات حسب الحالة</h3>
+            <canvas id="operationsStatus"></canvas>
+        </div>
+    </div>
+
+    <!-- تقارير قابلة للطباعة -->
+    <div class="card">
+        <div class="card-title">🖨️ تقارير قابلة للطباعة</div>
+        <div class="form-row">
+            <div class="report-card" onclick="window.open('/api/report/patients','_blank')">
+                <div class="icon">👥</div>
+                <h4>تقرير المرضى</h4>
+                <small>جميع المرضى المسجلين</small>
+            </div>
+            <div class="report-card" onclick="window.open('/api/report/appointments','_blank')">
+                <div class="icon">📅</div>
+                <h4>تقرير المواعيد</h4>
+                <small>مواعيد اليوم</small>
+            </div>
+            <div class="report-card" onclick="window.open('/api/report/medications','_blank')">
+                <div class="icon">💊</div>
+                <h4>تقرير المخزون</h4>
+                <small>حالة المخزون الحالي</small>
+            </div>
+            <div class="report-card" onclick="window.open('/api/report/operations','_blank')">
+                <div class="icon">🔪</div>
+                <h4>تقرير العمليات</h4>
+                <small>العمليات المجدولة</small>
+            </div>
+            <div class="report-card" onclick="window.open('/api/report/invoices','_blank')">
+                <div class="icon">💰</div>
+                <h4>تقرير الفواتير</h4>
+                <small>ملخص مالي</small>
+            </div>
+            <div class="report-card" onclick="window.open('/api/report/doctors','_blank')">
+                <div class="icon">👨‍⚕️</div>
+                <h4>تقرير الأطباء</h4>
+                <small>قائمة الأطباء</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// تحميل الإحصائيات
+fetch('/api/stats')
+    .then(r => r.json())
+    .then(d => {
+        document.querySelector('#totalPatients .stat-number').textContent = d.total_patients;
+        document.querySelector('#totalDoctors .stat-number').textContent = d.total_doctors;
+        document.querySelector('#todayApps .stat-number').textContent = d.today_appointments;
+        document.querySelector('#pendingLabs .stat-number').textContent = d.pending_lab_tests || 0;
+        document.querySelector('#scheduledOps .stat-number').textContent = d.scheduled_operations || 0;
+        document.querySelector('#lowStock .stat-number').textContent = d.low_stock;
+    });
+
+// رسم المرضى حسب الشهر
+fetch('/api/patients-by-month')
+    .then(r => r.json())
+    .then(data => {
+        new Chart(document.getElementById('patientsByMonth'), {
+            type: 'bar',
+            data: {
+                labels: data.map(d => d.month).reverse(),
+                datasets: [{
+                    label: 'المرضى الجدد',
+                    data: data.map(d => d.count).reverse(),
+                    backgroundColor: 'rgba(26,115,232,0.7)',
+                    borderColor: '#1a73e8',
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+    });
+
+// رسم توزيع المواعيد
+fetch('/api/appointments-by-status')
+    .then(r => r.json())
+    .then(data => {
+        const colors = {scheduled:'#fb8c00',completed:'#00c853',cancelled:'#e53935'};
+        const labels = {scheduled:'مجدول',completed:'مكتمل',cancelled:'ملغي'};
+        new Chart(document.getElementById('appointmentsPie'), {
+            type: 'doughnut',
+            data: {
+                labels: data.map(d => labels[d.status] || d.status),
+                datasets: [{
+                    data: data.map(d => d.count),
+                    backgroundColor: data.map(d => colors[d.status] || '#999'),
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    });
+
+// رسم المخزون
+fetch('/api/stock-status')
+    .then(r => r.json())
+    .then(data => {
+        new Chart(document.getElementById('stockStatus'), {
+            type: 'bar',
+            data: {
+                labels: ['متوفر', 'منخفض', 'نفذ'],
+                datasets: [{
+                    data: [data.available||0, data.low||0, data.out||0],
+                    backgroundColor: ['#00c853','#fb8c00','#e53935'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+    });
+
+// رسم العمليات
+fetch('/api/operations-status')
+    .then(r => r.json())
+    .then(data => {
+        new Chart(document.getElementById('operationsStatus'), {
+            type: 'pie',
+            data: {
+                labels: ['مجدولة','جارية','مكتملة','ملغاة'],
+                datasets: [{
+                    data: [data.scheduled||0,data.in_progress||0,data.completed||0,data.cancelled||0],
+                    backgroundColor: ['#fb8c00','#00acc1','#00c853','#e53935']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    });
+</script>
+{% endblock %}

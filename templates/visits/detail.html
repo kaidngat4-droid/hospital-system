@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}🔬 زيارة #{{ visit.id }}{% endblock %}
+{% block page_title %}🔬 تفاصيل الزيارة الطبية{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- رأس الزيارة -->
+    <div class="card" style="background: linear-gradient(135deg, #009688, #00695c); color: white;">
+        <div class="d-flex justify-between align-center flex-wrap gap-3">
+            <div>
+                <h2 style="margin:0;">📝 زيارة #{{ visit.id }}</h2>
+                <p style="margin:8px 0 0; opacity:0.9;">
+                    <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">📅 {{ visit.visit_date }}</span>
+                    <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">{{ visit.status }}</span>
+                </p>
+            </div>
+            <a href="/patients/{{ visit.patient_id }}" class="btn" style="background:rgba(255,255,255,0.2); color:white;">👤 ملف المريض</a>
+        </div>
+    </div>
+
+    <!-- معلومات المريض والطبيب -->
+    <div class="form-row">
+        <div class="card">
+            <div class="card-title">👤 معلومات المريض</div>
+            <p><strong>الاسم:</strong> {{ visit.patient_name }}</p>
+            <p><strong>رقم المريض:</strong> <span class="badge badge-primary">{{ visit.patient_id }}</span></p>
+            <p><strong>فصيلة الدم:</strong> <span class="badge badge-danger">{{ visit.blood_type or '-' }}</span></p>
+        </div>
+        <div class="card">
+            <div class="card-title">👨‍⚕️ معلومات الطبيب</div>
+            <p><strong>الاسم:</strong> {{ visit.doctor_name }}</p>
+            <p><strong>التخصص:</strong> <span class="badge badge-info">{{ visit.specialty or '-' }}</span></p>
+        </div>
+    </div>
+
+    <!-- الشكوى والتشخيص -->
+    <div class="form-row">
+        <div class="card">
+            <div class="card-title">📝 الشكوى الرئيسية</div>
+            <p>{{ visit.chief_complaint or 'لم يتم تسجيل شكوى' }}</p>
+        </div>
+        <div class="card">
+            <div class="card-title">🔬 التشخيص</div>
+            <p>{{ visit.diagnosis or 'لم يتم تسجيل تشخيص' }}</p>
+        </div>
+    </div>
+
+    <!-- العلاج -->
+    <div class="card">
+        <div class="card-title">💊 العلاج المقترح</div>
+        <p>{{ visit.treatment or 'لم يتم تسجيل علاج' }}</p>
+    </div>
+
+    <!-- الوصفات الطبية -->
+    <div class="card">
+        <div class="d-flex justify-between align-center mb-3">
+            <div class="card-title" style="margin:0;">💊 الوصفات الطبية ({{ prescriptions|length }})</div>
+            <button onclick="document.getElementById('prescriptionForm').style.display='block'" class="btn btn-sm btn-success">➕ إضافة وصفة</button>
+        </div>
+
+        <div id="prescriptionForm" style="display:none;" class="card mb-3" style="background:#f8f9fa;">
+            <form method="POST" action="/visits/{{ visit.id }}/prescription">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>💊 الدواء</label>
+                        <select name="medication_id" class="form-control" required>
+                            <option value="">🔽 اختر الدواء...</option>
+                            {% for m in medications %}
+                            <option value="{{ m.id }}">{{ m.name }} ({{ m.dosage_form }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>📏 الجرعة</label>
+                        <input type="text" name="dosage" class="form-control" placeholder="مثال: قرص واحد">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>⏰ التكرار</label>
+                        <input type="text" name="frequency" class="form-control" placeholder="مثال: 3 مرات يومياً">
+                    </div>
+                    <div class="form-group">
+                        <label>📅 المدة</label>
+                        <input type="text" name="duration" class="form-control" placeholder="مثال: 7 أيام">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>📝 التعليمات</label>
+                    <textarea name="instructions" class="form-control" placeholder="تعليمات خاصة..."></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">💾 إضافة</button>
+                    <button type="button" onclick="document.getElementById('prescriptionForm').style.display='none'" class="btn btn-outline">إلغاء</button>
+                </div>
+            </form>
+        </div>
+
+        {% if prescriptions %}
+        <div class="table-container">
+            <table>
+                <thead><tr><th>💊 الدواء</th><th>📏 الجرعة</th><th>⏰ التكرار</th><th>📅 المدة</th><th>📋 الحالة</th></tr></thead>
+                <tbody>
+                    {% for pr in prescriptions %}
+                    <tr>
+                        <td><strong>{{ pr.medication_name }}</strong></td>
+                        <td>{{ pr.dosage or '-' }}</td>
+                        <td>{{ pr.frequency or '-' }}</td>
+                        <td>{{ pr.duration or '-' }}</td>
+                        <td>
+                            {% if pr.status == 'pending' %}
+                            <span class="badge badge-warning">⏳ معلق</span>
+                            {% else %}
+                            <span class="badge badge-success">✅ {{ pr.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>💊 لا توجد وصفات مسجلة</p></div>
+        {% endif %}
+    </div>
+
+    <!-- التحاليل المخبرية -->
+    <div class="card">
+        <div class="d-flex justify-between align-center mb-3">
+            <div class="card-title" style="margin:0;">🧪 التحاليل المخبرية ({{ lab_tests|length }})</div>
+            <button onclick="document.getElementById('labForm').style.display='block'" class="btn btn-sm btn-success">➕ إضافة تحليل</button>
+        </div>
+
+        <div id="labForm" style="display:none;" class="card mb-3" style="background:#f8f9fa;">
+            <form method="POST" action="/visits/{{ visit.id }}/lab">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>🧪 اسم التحليل</label>
+                        <input type="text" name="test_name" class="form-control" placeholder="اسم التحليل المخبري" required>
+                    </div>
+                    <div class="form-group">
+                        <label>📂 الفئة</label>
+                        <select name="test_category" class="form-control">
+                            <option value="">🔽 اختر الفئة...</option>
+                            <option value="دم">🩸 دم</option>
+                            <option value="بول">💧 بول</option>
+                            <option value="صورة">📷 صورة</option>
+                            <option value="ميكروبيولوجي">🔬 ميكروبيولوجي</option>
+                            <option value="هرمونات">⚗️ هرمونات</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>📝 ملاحظات</label>
+                    <textarea name="notes" class="form-control" placeholder="ملاحظات..."></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">💾 إضافة</button>
+                    <button type="button" onclick="document.getElementById('labForm').style.display='none'" class="btn btn-outline">إلغاء</button>
+                </div>
+            </form>
+        </div>
+
+        {% if lab_tests %}
+        <div class="table-container">
+            <table>
+                <thead><tr><th>🧪 التحليل</th><th>📂 الفئة</th><th>📅 التاريخ</th><th>📊 النتيجة</th><th>📋 الحالة</th></tr></thead>
+                <tbody>
+                    {% for lt in lab_tests %}
+                    <tr>
+                        <td><strong>{{ lt.test_name }}</strong></td>
+                        <td><span class="badge badge-info">{{ lt.test_category or '-' }}</span></td>
+                        <td>{{ lt.test_date or '-' }}</td>
+                        <td>{{ lt.result or '⏳ في الانتظار' }}</td>
+                        <td>
+                            {% if lt.status == 'pending' %}
+                            <span class="badge badge-warning">⏳ معلق</span>
+                            {% elif lt.status == 'completed' %}
+                            <span class="badge badge-success">✅ مكتمل</span>
+                            {% else %}
+                            <span class="badge badge-info">{{ lt.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>🧪 لا توجد تحاليل مسجلة</p></div>
+        {% endif %}
+    </div>
+
+    {% if visit.notes %}
+    <div class="card">
+        <div class="card-title">📝 ملاحظات إضافية</div>
+        <p>{{ visit.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

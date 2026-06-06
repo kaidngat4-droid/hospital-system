@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}🏥 الزيارات الطبية{% endblock %}
+{% block page_title %}🏥 الزيارات الطبية{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+            <div class="d-flex gap-2">
+                <a href="/visits?status=active" class="btn btn-sm {% if status == 'active' %}btn-success{% else %}btn-outline{% endif %}">🟢 نشطة</a>
+                <a href="/visits?status=completed" class="btn btn-sm {% if status == 'completed' %}btn-primary{% else %}btn-outline{% endif %}">🔵 مكتملة</a>
+                <a href="/visits" class="btn btn-sm {% if not status %}btn-info{% else %}btn-outline{% endif %}">📋 الكل</a>
+            </div>
+            <a href="/visits/add" class="btn btn-success">➕ زيارة جديدة</a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>📅 التاريخ</th><th>👤 المريض</th><th>👨‍⚕️ الطبيب</th><th>📝 الشكوى</th><th>🔬 التشخيص</th><th>📋 الحالة</th><th>⚡ إجراءات</th></tr>
+                </thead>
+                <tbody>
+                    {% for v in visits %}
+                    <tr>
+                        <td>{{ v.visit_date }}</td>
+                        <td><strong>{{ v.patient_name }}</strong></td>
+                        <td>{{ v.doctor_name }}</td>
+                        <td>{{ v.chief_complaint or '-' }}</td>
+                        <td>{{ v.diagnosis or '-' }}</td>
+                        <td>
+                            {% if v.status == 'active' %}
+                            <span class="badge badge-success">🟢 نشطة</span>
+                            {% else %}
+                            <span class="badge badge-info">🔵 {{ v.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="/visits/{{ v.id }}" class="btn btn-sm btn-primary">👁️ عرض</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7"><div class="empty-state"><p>لا توجد زيارات مسجلة</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

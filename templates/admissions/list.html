@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}🏨 الإقامات{% endblock %}
+{% block page_title %}🏨 المرضى المقيمون{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="card-title">🏨 المرضى المقيمون ({{ admissions|length }})</div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>👤 المريض</th>
+                        <th>🔢 رقم المريض</th>
+                        <th>🏠 الغرفة</th>
+                        <th>👨‍⚕️ الطبيب</th>
+                        <th>📅 الدخول</th>
+                        <th>📝 التشخيص</th>
+                        <th>📋 الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in admissions %}
+                    <tr>
+                        <td><strong>{{ a.patient_name }}</strong></td>
+                        <td><span class="badge badge-primary">{{ a.patient_id }}</span></td>
+                        <td><span class="badge badge-info">🏠 {{ a.room_number or '-' }}</span></td>
+                        <td>{{ a.doctor_name or '-' }}</td>
+                        <td>📅 {{ a.admission_date }}</td>
+                        <td>{{ a.diagnosis or '-' }}</td>
+                        <td>
+                            {% if a.status == 'active' %}
+                            <span class="badge badge-success">🟢 مقيم</span>
+                            {% else %}
+                            <span class="badge badge-info">{{ a.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7"><div class="empty-state"><p>🏨 لا يوجد مرضى مقيمين حالياً</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

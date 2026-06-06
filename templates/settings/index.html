@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}⚙️ الإعدادات{% endblock %}
+{% block page_title %}⚙️ إدارة المستخدمين{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="d-flex justify-between align-center mb-3">
+            <div class="card-title" style="margin:0;">👥 المستخدمون ({{ users|length }})</div>
+            <button onclick="document.getElementById('addUserForm').style.display='block'" class="btn btn-success">➕ إضافة مستخدم</button>
+        </div>
+
+        <div id="addUserForm" style="display:none;" class="card mb-3" style="background:#f8f9fa;">
+            <h4>➕ إضافة مستخدم جديد</h4>
+            <form method="POST" action="/settings/users/add">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>👤 اسم المستخدم *</label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>🔒 كلمة المرور *</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>📝 الاسم الكامل *</label>
+                        <input type="text" name="full_name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>🎯 الدور</label>
+                        <select name="role" class="form-control">
+                            <option value="user">👤 مستخدم</option>
+                            <option value="admin">👑 مدير</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>🏢 القسم</label>
+                    <input type="text" name="department" class="form-control">
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">💾 حفظ</button>
+                    <button type="button" onclick="document.getElementById('addUserForm').style.display='none'" class="btn btn-outline">❌ إلغاء</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead><tr><th>🔢 #</th><th>👤 المستخدم</th><th>📝 الاسم</th><th>🎯 الدور</th><th>🏢 القسم</th><th>📋 الحالة</th></tr></thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>{{ u.id }}</td>
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td>{{ u.full_name }}</td>
+                        <td>
+                            {% if u.role == 'admin' %}
+                            <span class="badge badge-danger">👑 مدير</span>
+                            {% else %}
+                            <span class="badge badge-primary">👤 مستخدم</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.department or '-' }}</td>
+                        <td>
+                            {% if u.is_active %}
+                            <span class="badge badge-success">✅ نشط</span>
+                            {% else %}
+                            <span class="badge badge-danger">❌ معطل</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}💊 وصفة إلكترونية جديدة{% endblock %}
+{% block page_title %}💊 إنشاء وصفة إلكترونية{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="card-title">📝 وصفة طبية إلكترونية</div>
+        <form method="POST" action="/prescriptions/create">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>👤 المريض *</label>
+                    <select name="patient_id" class="form-control" required>
+                        <option value="">اختر المريض...</option>
+                        {% for p in patients %}
+                        <option value="{{ p.id }}">{{ p.patient_id }} - {{ p.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>👨‍⚕️ الطبيب *</label>
+                    <select name="doctor_id" class="form-control" required>
+                        <option value="">اختر الطبيب...</option>
+                        {% for d in doctors %}
+                        <option value="{{ d.id }}">{{ d.full_name }} - {{ d.specialty }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>🔬 التشخيص</label>
+                <textarea name="diagnosis" class="form-control" placeholder="تشخيص الحالة..."></textarea>
+            </div>
+
+            <hr>
+            <h4>💊 الأدوية الموصوفة</h4>
+            
+            <div id="medicationsList">
+                <div class="form-row medication-row">
+                    <div class="form-group">
+                        <label>💊 الدواء</label>
+                        <select name="medication_id[]" class="form-control" required>
+                            <option value="">اختر الدواء...</option>
+                            {% for m in medications %}
+                            <option value="{{ m.id }}">{{ m.name }} ({{ m.dosage_form }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>📏 الجرعة</label>
+                        <input type="text" name="dosage[]" class="form-control" placeholder="مثال: 500mg">
+                    </div>
+                    <div class="form-group">
+                        <label>⏰ التكرار</label>
+                        <select name="frequency[]" class="form-control">
+                            <option value="مرة يومياً">مرة يومياً</option>
+                            <option value="مرتين يومياً">مرتين يومياً</option>
+                            <option value="3 مرات يومياً">3 مرات يومياً</option>
+                            <option value="4 مرات يومياً">4 مرات يومياً</option>
+                            <option value="عند اللزوم">عند اللزوم</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>📅 المدة</label>
+                        <input type="text" name="duration[]" class="form-control" placeholder="مثال: 7 أيام">
+                    </div>
+                </div>
+            </div>
+            
+            <button type="button" onclick="addMedication()" class="btn btn-info mb-3">➕ إضافة دواء آخر</button>
+            
+            <div class="form-group">
+                <label>📝 تعليمات إضافية</label>
+                <textarea name="instructions" class="form-control" placeholder="تعليمات للمريض..."></textarea>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success btn-lg">💾 إنشاء الوصفة</button>
+                <a href="/prescriptions" class="btn btn-outline">إلغاء</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function addMedication() {
+    const container = document.getElementById('medicationsList');
+    const row = document.querySelector('.medication-row').cloneNode(true);
+    row.querySelectorAll('input, select').forEach(el => el.value = '');
+    container.appendChild(row);
+}
+</script>
+{% endblock %}

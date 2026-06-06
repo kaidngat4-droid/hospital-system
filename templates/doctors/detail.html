@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}👨‍⚕️ {{ doctor.full_name }}{% endblock %}
+{% block page_title %}👨‍⚕️ ملف الطبيب{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- رأس الطبيب -->
+    <div class="card" style="background: linear-gradient(135deg, #1a73e8, #7c4dff); color: white;">
+        <div class="d-flex justify-between align-center flex-wrap gap-3">
+            <div class="d-flex align-center gap-3">
+                <div style="width:80px; height:80px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:40px;">
+                    👨‍⚕️
+                </div>
+                <div>
+                    <h2 style="margin:0;">{{ doctor.full_name }}</h2>
+                    <p style="margin:4px 0 0; opacity:0.9;">
+                        <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">🎯 {{ doctor.specialty }}</span>
+                        <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">🏢 {{ doctor.department_name or 'غير محدد' }}</span>
+                        <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">⭐ {{ doctor.experience_years }} سنة</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <!-- المعلومات الشخصية -->
+        <div class="card">
+            <div class="card-title">📝 المعلومات الشخصية</div>
+            <table style="width:100%;">
+                <tr><td><strong>📞 الهاتف:</strong></td><td>{{ doctor.phone or '-' }}</td></tr>
+                <tr><td><strong>📧 البريد:</strong></td><td>{{ doctor.email or '-' }}</td></tr>
+                <tr><td><strong>🎫 الترخيص:</strong></td><td>{{ doctor.license_number or '-' }}</td></tr>
+            </table>
+        </div>
+        
+        <!-- مواعيد اليوم -->
+        <div class="card">
+            <div class="card-title">📅 مواعيد اليوم ({{ today_appointments|length }})</div>
+            {% if today_appointments %}
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>🕐 الوقت</th><th>👤 المريض</th><th>📋 الحالة</th></tr></thead>
+                    <tbody>
+                        {% for a in today_appointments %}
+                        <tr>
+                            <td><span class="badge badge-primary">{{ a.appointment_time }}</span></td>
+                            <td>{{ a.patient_name }}<br><small>{{ a.patient_id }}</small></td>
+                            <td>
+                                {% if a.status == 'scheduled' %}
+                                <span class="badge badge-warning">⏳ مجدول</span>
+                                {% elif a.status == 'completed' %}
+                                <span class="badge badge-success">✅ مكتمل</span>
+                                {% else %}
+                                <span class="badge badge-danger">❌ ملغي</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state"><p>📅 لا توجد مواعيد اليوم</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

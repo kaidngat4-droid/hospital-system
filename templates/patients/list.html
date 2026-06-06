@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}👥 المرضى - بحث متقدم{% endblock %}
+{% block page_title %}👥 إدارة المرضى - بحث متقدم{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- بطاقة البحث المتقدم -->
+    <div class="card">
+        <div class="card-title">🔍 بحث متقدم عن المرضى</div>
+        <form method="GET" class="mb-3">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>🔢 رقم المريض</label>
+                    <input type="text" name="patient_id" class="form-control" value="{{ request.args.get('patient_id', '') }}" placeholder="P-2026-...">
+                </div>
+                <div class="form-group">
+                    <label>👤 الاسم</label>
+                    <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="ابحث بالاسم...">
+                </div>
+                <div class="form-group">
+                    <label>📞 الهاتف</label>
+                    <input type="text" name="phone" class="form-control" value="{{ request.args.get('phone', '') }}" placeholder="05XXXXXXXX">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>🩸 فصيلة الدم</label>
+                    <select name="blood_type" class="form-control">
+                        <option value="">الكل</option>
+                        {% for bt in ['A+','A-','B+','B-','O+','O-','AB+','AB-'] %}
+                        <option value="{{ bt }}" {% if request.args.get('blood_type') == bt %}selected{% endif %}>🩸 {{ bt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>⚧ الجنس</label>
+                    <select name="gender" class="form-control">
+                        <option value="">الكل</option>
+                        <option value="ذكر" {% if request.args.get('gender') == 'ذكر' %}selected{% endif %}>👨 ذكر</option>
+                        <option value="أنثى" {% if request.args.get('gender') == 'أنثى' %}selected{% endif %}>👩 أنثى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📅 مسجل من</label>
+                    <input type="date" name="date_from" class="form-control" value="{{ request.args.get('date_from', '') }}">
+                </div>
+                <div class="form-group">
+                    <label>📅 مسجل إلى</label>
+                    <input type="date" name="date_to" class="form-control" value="{{ request.args.get('date_to', '') }}">
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">🔍 بحث متقدم</button>
+                <a href="/patients" class="btn btn-outline">🔄 مسح البحث</a>
+                <a href="/patients/add" class="btn btn-success">➕ إضافة مريض</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- نتائج البحث -->
+    <div class="card">
+        <div class="d-flex justify-between align-center mb-3">
+            <div class="card-title" style="margin:0;">
+                📋 نتائج البحث 
+                <span class="badge badge-primary">{{ patients|length }}</span>
+            </div>
+            {% if search or request.args.get('blood_type') %}
+            <span class="badge badge-info">🔍 بحث نشط</span>
+            {% endif %}
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>🔢 رقم المريض</th>
+                        <th>👤 الاسم</th>
+                        <th>📞 الهاتف</th>
+                        <th>🩸 فصيلة الدم</th>
+                        <th>⚧ الجنس</th>
+                        <th>⚠️ الحساسية</th>
+                        <th>📅 التسجيل</th>
+                        <th>⚡ إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in patients %}
+                    <tr>
+                        <td><span class="badge badge-primary">{{ p.patient_id }}</span></td>
+                        <td>
+                            <div class="d-flex align-center gap-2">
+                                <div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg, {% if p.gender=='أنثى' %}#e91e63,#f06292{% else %}#1a73e8,#7c4dff{% endif %}); display:flex; align-items:center; justify-content:center; color:white; font-size:16px; flex-shrink:0;">
+                                    {% if p.gender == 'أنثى' %}👩{% else %}👨{% endif %}
+                                </div>
+                                <strong>{{ p.full_name }}</strong>
+                            </div>
+                        </td>
+                        <td><a href="tel:{{ p.phone }}">{{ p.phone or '-' }}</a></td>
+                        <td>
+                            {% if p.blood_type %}
+                            <span class="badge badge-danger">{{ p.blood_type }}</span>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>{{ p.gender or '-' }}</td>
+                        <td>
+                            {% if p.allergies %}
+                            <span class="badge badge-warning">⚠️ {{ p.allergies[:20] }}</span>
+                            {% else %}
+                            <span class="badge badge-success">لا يوجد</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ p.created_at[:10] if p.created_at else '-' }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="/patients/{{ p.id }}" class="btn btn-sm btn-info" title="عرض">👁️</a>
+                                <a href="/patients/{{ p.id }}/edit" class="btn btn-sm btn-warning" title="تعديل">✏️</a>
+                                <a href="/visits/add?patient_id={{ p.id }}" class="btn btn-sm btn-success" title="زيارة">🏥</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                {% if search %}
+                                <p>🔍 لا توجد نتائج تطابق بحثك</p>
+                                <a href="/patients" class="btn btn-primary mt-2">عرض جميع المرضى</a>
+                                {% else %}
+                                <p>👥 لا يوجد مرضى مسجلين</p>
+                                <a href="/patients/add" class="btn btn-success mt-2">➕ إضافة أول مريض</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

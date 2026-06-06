@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}🏥 السجل الطبي - {{ patient.full_name }}{% endblock %}
+{% block page_title %}🏥 السجل الطبي الإلكتروني{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- رأس المريض -->
+    <div class="card" style="background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white;">
+        <div class="d-flex justify-between align-center flex-wrap gap-3">
+            <div class="d-flex align-center gap-3">
+                <div style="width:80px; height:80px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:40px;">
+                    {% if patient.gender == 'أنثى' %}👩{% else %}👨{% endif %}
+                </div>
+                <div>
+                    <h2 style="margin:0;">{{ patient.full_name }}</h2>
+                    <p style="margin:4px 0 0; opacity:0.9;">
+                        <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">{{ patient.patient_id }}</span>
+                        <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">🩸 {{ patient.blood_type or '?' }}</span>
+                        <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">🎂 {{ patient.birth_date or '?' }}</span>
+                    </p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button onclick="document.getElementById('vitalForm').style.display='block'" class="btn" style="background:rgba(255,255,255,0.2); color:white;">➕ علامات حيوية</button>
+                <button onclick="document.getElementById('recordForm').style.display='block'" class="btn" style="background:rgba(255,255,255,0.2); color:white;">📝 إضافة سجل</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- معلومات طبية سريعة -->
+    <div class="form-row">
+        <div class="card">
+            <div class="card-title">⚠️ التحذيرات</div>
+            {% if patient.allergies %}
+            <p><span class="badge badge-danger">⚠️ حساسية: {{ patient.allergies }}</span></p>
+            {% endif %}
+            {% if patient.chronic_diseases %}
+            <p><span class="badge badge-warning">💊 مزمن: {{ patient.chronic_diseases }}</span></p>
+            {% endif %}
+            {% if not patient.allergies and not patient.chronic_diseases %}
+            <p class="text-muted">✅ لا توجد تحذيرات</p>
+            {% endif %}
+        </div>
+        <div class="card">
+            <div class="card-title">📞 الطوارئ</div>
+            <p>👤 {{ patient.emergency_contact or 'غير محدد' }}</p>
+            <p>📞 {{ patient.emergency_phone or 'غير محدد' }}</p>
+        </div>
+    </div>
+
+    <!-- العلامات الحيوية -->
+    <div id="vitalForm" style="display:none;" class="card mb-3" style="background:#f8f9fa;">
+        <h4>➕ تسجيل علامات حيوية</h4>
+        <form method="POST" action="/emr/vital-signs/add">
+            <input type="hidden" name="patient_id" value="{{ patient.id }}">
+            <div class="form-row">
+                <div class="form-group"><label>🩺 ضغط الدم</label><input type="text" name="blood_pressure" class="form-control" placeholder="120/80"></div>
+                <div class="form-group"><label>❤️ النبض</label><input type="number" name="heart_rate" class="form-control" placeholder="72"></div>
+                <div class="form-group"><label>🌡️ الحرارة</label><input type="number" step="0.1" name="temperature" class="form-control" placeholder="37.0"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>🫁 تشبع الأكسجين %</label><input type="number" step="0.1" name="oxygen_saturation" class="form-control" placeholder="98"></div>
+                <div class="form-group"><label>⚖️ الوزن (كجم)</label><input type="number" step="0.1" name="weight" class="form-control" placeholder="70"></div>
+                <div class="form-group"><label>📏 الطول (سم)</label><input type="number" step="0.1" name="height" class="form-control" placeholder="170"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>🩸 السكر</label><input type="number" step="0.1" name="blood_sugar" class="form-control" placeholder="100"></div>
+                <div class="form-group"><label>😣 الألم (0-10)</label><input type="number" name="pain_scale" class="form-control" min="0" max="10" placeholder="0"></div>
+            </div>
+            <button type="submit" class="btn btn-success">💾 حفظ</button>
+            <button type="button" onclick="document.getElementById('vitalForm').style.display='none'" class="btn btn-outline">إلغاء</button>
+        </form>
+    </div>
+
+    <!-- آخر العلامات الحيوية -->
+    <div class="card">
+        <div class="card-title">📊 آخر العلامات الحيوية</div>
+        {% if vital_signs %}
+        <div class="table-container">
+            <table>
+                <thead><tr><th>📅 التاريخ</th><th>🩺 الضغط</th><th>❤️ النبض</th><th>🌡️ الحرارة</th><th>🫁 O2</th><th>⚖️ الوزن</th><th>🩸 السكر</th></tr></thead>
+                <tbody>
+                    {% for v in vital_signs[:5] %}
+                    <tr>
+                        <td>{{ v.recorded_at[:10] if v.recorded_at else '-' }}</td>
+                        <td>{{ v.blood_pressure or '-' }}</td>
+                        <td>{{ v.heart_rate or '-' }}</td>
+                        <td>{{ v.temperature or '-' }}°</td>
+                        <td>{{ v.oxygen_saturation or '-' }}%</td>
+                        <td>{{ v.weight or '-' }} كجم</td>
+                        <td>{{ v.blood_sugar or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>📊 لا توجد علامات حيوية مسجلة</p></div>
+        {% endif %}
+    </div>
+
+    <!-- السجلات الطبية -->
+    <div class="card">
+        <div class="card-title">📋 السجلات الطبية</div>
+        {% if medical_records %}
+        <div class="table-container">
+            <table>
+                <thead><tr><th>📅 التاريخ</th><th>📝 العنوان</th><th>📂 النوع</th><th>👨‍⚕️ الطبيب</th></tr></thead>
+                <tbody>
+                    {% for r in medical_records %}
+                    <tr>
+                        <td>{{ r.created_at[:10] if r.created_at else '-' }}</td>
+                        <td><strong>{{ r.title }}</strong></td>
+                        <td><span class="badge badge-info">{{ r.record_type }}</span></td>
+                        <td>{{ r.doctor_name or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>📋 لا توجد سجلات طبية</p></div>
+        {% endif %}
+    </div>
+
+    <!-- الوصفات النشطة -->
+    <div class="card">
+        <div class="card-title">💊 الوصفات النشطة</div>
+        {% if active_prescriptions %}
+        <div class="table-container">
+            <table>
+                <thead><tr><th>📅 التاريخ</th><th>💊 الدواء</th><th>📏 الجرعة</th><th>⏰ التكرار</th><th>📋 الحالة</th></tr></thead>
+                <tbody>
+                    {% for p in active_prescriptions %}
+                    <tr>
+                        <td>{{ p.created_at[:10] if p.created_at else '-' }}</td>
+                        <td>{{ p.medication_name }}</td>
+                        <td>{{ p.dosage }}</td>
+                        <td>{{ p.frequency }}</td>
+                        <td><span class="badge badge-success">✅ نشط</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>💊 لا توجد وصفات نشطة</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

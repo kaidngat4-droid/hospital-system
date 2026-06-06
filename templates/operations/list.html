@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}🔪 العمليات الجراحية{% endblock %}
+{% block page_title %}🔪 العمليات الجراحية{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- بطاقات إحصائية -->
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon">📊</div>
+            <div class="stat-number">{{ stats.total or 0 }}</div>
+            <div class="stat-label">إجمالي العمليات</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon">📅</div>
+            <div class="stat-number">{{ stats.scheduled or 0 }}</div>
+            <div class="stat-label">مجدولة</div>
+        </div>
+        <div class="stat-card teal">
+            <div class="stat-icon">🔪</div>
+            <div class="stat-number">{{ stats.in_progress or 0 }}</div>
+            <div class="stat-label">قيد التنفيذ</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-number">{{ stats.completed or 0 }}</div>
+            <div class="stat-label">مكتملة</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon">❌</div>
+            <div class="stat-number">{{ stats.cancelled or 0 }}</div>
+            <div class="stat-label">ملغاة</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+            <form method="GET" class="d-flex gap-2">
+                <select name="status" class="form-control" onchange="this.form.submit()" style="width:auto;">
+                    <option value="">📋 جميع الحالات</option>
+                    <option value="scheduled" {% if status_filter == 'scheduled' %}selected{% endif %}>📅 مجدولة</option>
+                    <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>🔪 قيد التنفيذ</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>✅ مكتملة</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>❌ ملغاة</option>
+                </select>
+            </form>
+            <button onclick="document.getElementById('addOperationForm').style.display='block'" class="btn btn-success">➕ جدولة عملية</button>
+        </div>
+
+        <!-- نموذج جدولة عملية -->
+        <div id="addOperationForm" style="display:none;" class="card mb-3" style="background:#f8f9fa;">
+            <h4>➕ جدولة عملية جديدة</h4>
+            <form method="POST" action="/operations/add">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>👤 المريض *</label>
+                        <select name="patient_id" class="form-control" required>
+                            <option value="">🔽 اختر المريض...</option>
+                            {% for p in patients %}
+                            <option value="{{ p.id }}">{{ p.patient_id }} - {{ p.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>👨‍⚕️ الجراح *</label>
+                        <select name="surgeon_id" class="form-control" required>
+                            <option value="">🔽 اختر الجراح...</option>
+                            {% for d in doctors %}
+                            <option value="{{ d.id }}">{{ d.full_name }} - {{ d.specialty }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>🔪 اسم العملية *</label>
+                        <input type="text" name="operation_name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>📂 النوع</label>
+                        <select name="operation_type" class="form-control">
+                            <option value="طارئة">🚨 طارئة</option>
+                            <option value="مخططة">📅 مخططة</option>
+                            <option value="تجميلية">✨ تجميلية</option>
+                            <option value="استكشافية">🔍 استكشافية</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>📅 التاريخ *</label>
+                        <input type="date" name="operation_date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>🕐 الوقت</label>
+                        <input type="time" name="operation_time" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>⏱️ المدة المتوقعة</label>
+                        <input type="text" name="estimated_duration" class="form-control" placeholder="مثال: 2 ساعة">
+                    </div>
+                    <div class="form-group">
+                        <label>💉 التخدير</label>
+                        <select name="anesthesia_type" class="form-control">
+                            <option value="">اختر...</option>
+                            <option value="عام">😴 عام</option>
+                            <option value="نصفي">🪑 نصفي</option>
+                            <option value="موضعي">🎯 موضعي</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>📝 ملاحظات</label>
+                    <textarea name="pre_op_notes" class="form-control" placeholder="ملاحظات ما قبل العملية..."></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">💾 جدولة</button>
+                    <button type="button" onclick="document.getElementById('addOperationForm').style.display='none'" class="btn btn-outline">إلغاء</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- جدول العمليات -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>🔢 #</th>
+                        <th>🔪 العملية</th>
+                        <th>📂 النوع</th>
+                        <th>👤 المريض</th>
+                        <th>👨‍⚕️ الجراح</th>
+                        <th>📅 التاريخ</th>
+                        <th>💉 التخدير</th>
+                        <th>📋 الحالة</th>
+                        <th>⚡ إجراء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for op in operations %}
+                    <tr>
+                        <td><span class="badge badge-primary">{{ op.id }}</span></td>
+                        <td><strong>{{ op.operation_name }}</strong></td>
+                        <td>
+                            {% if op.operation_type == 'طارئة' %}
+                            <span class="badge badge-danger">🚨 طارئة</span>
+                            {% elif op.operation_type == 'مخططة' %}
+                            <span class="badge badge-info">📅 مخططة</span>
+                            {% else %}
+                            <span class="badge badge-primary">{{ op.operation_type or '-' }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ op.patient_name }}<br><small>{{ op.patient_id }}</small></td>
+                        <td>{{ op.surgeon_name }}</td>
+                        <td>📅 {{ op.operation_date }}<br>🕐 {{ op.operation_time or '-' }}</td>
+                        <td>
+                            {% if op.anesthesia_type %}
+                            <span class="badge badge-info">{{ op.anesthesia_type }}</span>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>
+                            {% if op.status == 'scheduled' %}
+                            <span class="badge badge-warning">📅 مجدولة</span>
+                            {% elif op.status == 'in_progress' %}
+                            <span class="badge badge-info">🔪 جارية</span>
+                            {% elif op.status == 'completed' %}
+                            <span class="badge badge-success">✅ مكتملة</span>
+                            {% elif op.status == 'cancelled' %}
+                            <span class="badge badge-danger">❌ ملغاة</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="/operations/{{ op.id }}" class="btn btn-sm btn-primary">👁️</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="9"><div class="empty-state"><p>🔪 لا توجد عمليات مسجلة</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}🧪 تحليل #{{ lab_test.id }}{% endblock %}
+{% block page_title %}🧪 تفاصيل التحليل المخبري{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- Header Card -->
+    <div class="card" style="background: linear-gradient(135deg, #009688, #00695c); color: white;">
+        <div class="d-flex justify-between align-center flex-wrap gap-3">
+            <div>
+                <h2 style="margin:0;">🧪 {{ lab_test.test_name }}</h2>
+                <p style="margin:8px 0 0; opacity:0.9; font-size:14px;">
+                    <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">🔢 #{{ lab_test.id }}</span>
+                    {% if lab_test.test_category %}
+                    <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">📂 {{ lab_test.test_category }}</span>
+                    {% endif %}
+                    {% if lab_test.status == 'pending' %}
+                    <span style="background:rgba(251,140,0,0.3); padding:4px 12px; border-radius:20px;">⏳ معلق</span>
+                    {% elif lab_test.status == 'completed' %}
+                    <span style="background:rgba(0,200,83,0.3); padding:4px 12px; border-radius:20px;">✅ مكتمل</span>
+                    {% else %}
+                    <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">{{ lab_test.status }}</span>
+                    {% endif %}
+                </p>
+            </div>
+            <a href="/lab-tests" class="btn" style="background:rgba(255,255,255,0.2); color:white;">🔙 رجوع</a>
+        </div>
+    </div>
+
+    <!-- Patient Info -->
+    <div class="form-row">
+        <div class="card">
+            <div class="card-title">👤 معلومات المريض</div>
+            <p><strong>الاسم:</strong> {{ lab_test.patient_name }}</p>
+            <p><strong>رقم المريض:</strong> <span class="badge badge-primary">{{ lab_test.patient_id }}</span></p>
+        </div>
+        <div class="card">
+            <div class="card-title">🏥 معلومات الزيارة</div>
+            <p><strong>الطبيب:</strong> {{ lab_test.doctor_name or '-' }}</p>
+            <p><strong>تاريخ التحليل:</strong> {{ lab_test.test_date or '-' }}</p>
+        </div>
+    </div>
+
+    <!-- Result -->
+    <div class="card">
+        <div class="card-title">📊 نتيجة التحليل</div>
+        {% if lab_test.result %}
+        <div style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9); padding: 24px; border-radius: 12px; margin-bottom: 16px;">
+            <h3 style="color: #2e7d32; margin:0 0 12px;">✅ النتيجة</h3>
+            <p style="font-size:18px; color:#1b5e20; margin:0; font-weight:600;">{{ lab_test.result }}</p>
+        </div>
+        {% if lab_test.normal_range %}
+        <div style="background: linear-gradient(135deg, #e3f2fd, #bbdefb); padding: 16px; border-radius: 12px;">
+            <h4 style="color: #1565c0; margin:0 0 8px; font-size:14px;">📏 المعدل الطبيعي</h4>
+            <p style="color:#0d47a1; margin:0; font-weight:500;">{{ lab_test.normal_range }}</p>
+        </div>
+        {% endif %}
+        {% else %}
+        <div style="background: linear-gradient(135deg, #fff3e0, #ffe0b2); padding: 24px; border-radius: 12px; text-align: center;">
+            <div style="font-size:48px;">⏳</div>
+            <h3 style="color:#e65100;">النتيجة غير متوفرة بعد</h3>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Update Form -->
+    <div class="card">
+        <div class="card-title">✏️ تحديث النتيجة</div>
+        <form method="POST" action="/lab-tests/{{ lab_test.id }}/update">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>📊 النتيجة</label>
+                    <input type="text" name="result" class="form-control" value="{{ lab_test.result or '' }}" placeholder="أدخل نتيجة التحليل">
+                </div>
+                <div class="form-group">
+                    <label>📏 المعدل الطبيعي</label>
+                    <input type="text" name="normal_range" class="form-control" value="{{ lab_test.normal_range or '' }}" placeholder="المعدل الطبيعي">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>📋 الحالة</label>
+                <select name="status" class="form-control">
+                    <option value="pending" {% if lab_test.status=='pending' %}selected{% endif %}>⏳ معلق</option>
+                    <option value="completed" {% if lab_test.status=='completed' %}selected{% endif %}>✅ مكتمل</option>
+                    <option value="cancelled" {% if lab_test.status=='cancelled' %}selected{% endif %}>❌ ملغى</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>📝 ملاحظات</label>
+                <textarea name="notes" class="form-control">{{ lab_test.notes or '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-success">💾 حفظ النتيجة</button>
+        </form>
+    </div>
+
+    {% if lab_test.notes %}
+    <div class="card"><div class="card-title">📝 ملاحظات</div><p>{{ lab_test.notes }}</p></div>
+    {% endif %}
+</div>
+{% endblock %}

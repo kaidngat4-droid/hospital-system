@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}👤 {{ patient.full_name }} - نظام المستشفى{% endblock %}
+{% block page_title %}👤 ملف المريض{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- بطاقة رأس المريض -->
+    <div class="card" style="background: linear-gradient(135deg, #1a73e8, #7c4dff); color: white;">
+        <div class="d-flex justify-between align-center flex-wrap gap-3">
+            <div class="d-flex align-center gap-3">
+                <div style="width:80px; height:80px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:40px;">
+                    {% if patient.gender == 'أنثى' %}👩{% else %}👨{% endif %}
+                </div>
+                <div>
+                    <h2 style="margin:0; font-weight:700;">{{ patient.full_name }}</h2>
+                    <p style="margin:4px 0 0; opacity:0.9; font-size:14px;">
+                        <span class="badge" style="background:rgba(255,255,255,0.2); color:white;">{{ patient.patient_id }}</span>
+                        {% if patient.blood_type %}<span class="badge" style="background:rgba(255,255,255,0.2); color:white;">🩸 {{ patient.blood_type }}</span>{% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/patients/{{ patient.id }}/edit" class="btn btn-warning">✏️ تعديل</a>
+                <a href="/visits/add?patient_id={{ patient.id }}" class="btn btn-success">🏥 زيارة جديدة</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- معلومات المريض -->
+    <div class="form-row">
+        <div class="card">
+            <div class="card-title">📝 المعلومات الشخصية</div>
+            <table style="width:100%;">
+                <tr><td><strong>📅 الميلاد:</strong></td><td>{{ patient.birth_date or '-' }}</td></tr>
+                <tr><td><strong>📞 الهاتف:</strong></td><td>{{ patient.phone or '-' }}</td></tr>
+                <tr><td><strong>🏠 العنوان:</strong></td><td>{{ patient.address or '-' }}</td></tr>
+            </table>
+        </div>
+        <div class="card">
+            <div class="card-title">🏥 المعلومات الطبية</div>
+            <table style="width:100%;">
+                <tr><td><strong>🩸 فصيلة الدم:</strong></td><td>{{ patient.blood_type or '-' }}</td></tr>
+                <tr><td><strong>⚠️ الحساسية:</strong></td><td>{{ patient.allergies or 'لا يوجد' }}</td></tr>
+                <tr><td><strong>💊 الأمراض المزمنة:</strong></td><td>{{ patient.chronic_diseases or 'لا يوجد' }}</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- جهة الطوارئ -->
+    <div class="card">
+        <div class="card-title">🚨 جهة الاتصال في الطوارئ</div>
+        <p>👤 {{ patient.emergency_contact or 'غير محدد' }} | 📞 {{ patient.emergency_phone or 'غير محدد' }}</p>
+    </div>
+
+    <!-- الزيارات -->
+    <div class="card">
+        <div class="card-title">🏥 سجل الزيارات ({{ visits|length }})</div>
+        {% if visits %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>📅 التاريخ</th><th>👨‍⚕️ الطبيب</th><th>📝 التشخيص</th><th>📋 الحالة</th></tr>
+                </thead>
+                <tbody>
+                    {% for v in visits %}
+                    <tr>
+                        <td>{{ v.visit_date }}</td>
+                        <td>{{ v.doctor_name }}</td>
+                        <td>{{ v.diagnosis or '-' }}</td>
+                        <td>
+                            {% if v.status == 'active' %}
+                            <span class="badge badge-success">🟢 نشط</span>
+                            {% else %}
+                            <span class="badge badge-info">🔵 {{ v.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>📋 لا توجد زيارات مسجلة</p></div>
+        {% endif %}
+    </div>
+
+    <!-- المواعيد -->
+    <div class="card">
+        <div class="card-title">📅 المواعيد ({{ appointments|length }})</div>
+        {% if appointments %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>📅 التاريخ</th><th>🕐 الوقت</th><th>👨‍⚕️ الطبيب</th><th>📋 الحالة</th></tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+                        <td>{{ a.appointment_date }}</td>
+                        <td><span class="badge badge-primary">{{ a.appointment_time }}</span></td>
+                        <td>{{ a.doctor_name }}</td>
+                        <td>
+                            {% if a.status == 'scheduled' %}
+                            <span class="badge badge-warning">⏳ مجدول</span>
+                            {% elif a.status == 'completed' %}
+                            <span class="badge badge-success">✅ مكتمل</span>
+                            {% else %}
+                            <span class="badge badge-danger">❌ ملغي</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>📅 لا توجد مواعيد مسجلة</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

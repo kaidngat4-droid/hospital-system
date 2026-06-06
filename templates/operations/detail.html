@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}🔪 عملية #{{ operation.id }}{% endblock %}
+{% block page_title %}🔪 تفاصيل العملية{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- رأس العملية -->
+    <div class="card" style="background: linear-gradient(135deg, #e53935, #c62828); color: white;">
+        <div class="d-flex justify-between align-center flex-wrap gap-3">
+            <div>
+                <h2 style="margin:0;">🔪 {{ operation.operation_name }}</h2>
+                <p style="margin:8px 0 0; opacity:0.9;">
+                    <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">#{{ operation.id }}</span>
+                    <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px;">📅 {{ operation.operation_date }}</span>
+                    {% if operation.status == 'scheduled' %}
+                    <span style="background:rgba(251,140,0,0.3); padding:4px 12px; border-radius:20px;">📅 مجدولة</span>
+                    {% elif operation.status == 'completed' %}
+                    <span style="background:rgba(0,200,83,0.3); padding:4px 12px; border-radius:20px;">✅ مكتملة</span>
+                    {% endif %}
+                </p>
+            </div>
+            <a href="/operations" class="btn" style="background:rgba(255,255,255,0.2); color:white;">🔙 رجوع</a>
+        </div>
+    </div>
+
+    <!-- معلومات العملية والمريض -->
+    <div class="form-row">
+        <div class="card">
+            <div class="card-title">📝 معلومات العملية</div>
+            <p><strong>النوع:</strong> <span class="badge badge-danger">{{ operation.operation_type or '-' }}</span></p>
+            <p><strong>التاريخ:</strong> 📅 {{ operation.operation_date }} 🕐 {{ operation.operation_time or '-' }}</p>
+            <p><strong>القسم:</strong> {{ operation.department_name or '-' }}</p>
+            <p><strong>الغرفة:</strong> 🏠 {{ operation.room_number or '-' }}</p>
+            <p><strong>التخدير:</strong> {{ operation.anesthesia_type or '-' }}</p>
+            <p><strong>المدة المقدرة:</strong> {{ operation.estimated_duration or '-' }}</p>
+        </div>
+        <div class="card">
+            <div class="card-title">👤 معلومات المريض</div>
+            <p><strong>الاسم:</strong> {{ operation.patient_name }}</p>
+            <p><strong>رقم المريض:</strong> <span class="badge badge-primary">{{ operation.patient_id }}</span></p>
+            <p><strong>فصيلة الدم:</strong> <span class="badge badge-danger">{{ operation.blood_type or '-' }}</span></p>
+            <p><strong>الجراح:</strong> 👨‍⚕️ {{ operation.surgeon_name }}</p>
+        </div>
+    </div>
+
+    <!-- تحديث الحالة -->
+    <div class="card">
+        <div class="card-title">✏️ تحديث العملية</div>
+        <form method="POST" action="/operations/{{ operation.id }}/update">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>📋 الحالة</label>
+                    <select name="status" class="form-control">
+                        <option value="scheduled" {% if operation.status=='scheduled' %}selected{% endif %}>📅 مجدولة</option>
+                        <option value="in_progress" {% if operation.status=='in_progress' %}selected{% endif %}>🔪 جارية</option>
+                        <option value="completed" {% if operation.status=='completed' %}selected{% endif %}>✅ مكتملة</option>
+                        <option value="cancelled" {% if operation.status=='cancelled' %}selected{% endif %}>❌ ملغاة</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>📝 ملاحظات ما بعد العملية</label>
+                <textarea name="post_op_notes" class="form-control">{{ operation.post_op_notes or '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-success">💾 حفظ</button>
+        </form>
+    </div>
+
+    {% if operation.pre_op_notes %}
+    <div class="card"><div class="card-title">📝 ملاحظات قبل العملية</div><p>{{ operation.pre_op_notes }}</p></div>
+    {% endif %}
+</div>
+{% endblock %}

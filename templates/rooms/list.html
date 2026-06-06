@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}🛏️ الغرف{% endblock %}
+{% block page_title %}🛏️ إدارة الغرف والأسرة{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- إحصائيات -->
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon">🛏️</div>
+            <div class="stat-number">{{ rooms|length }}</div>
+            <div class="stat-label">إجمالي الغرف</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-number">{{ rooms|selectattr('status', 'eq', 'available')|list|length }}</div>
+            <div class="stat-label">غرف متاحة</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon">🚫</div>
+            <div class="stat-number">{{ rooms|selectattr('status', 'eq', 'occupied')|list|length }}</div>
+            <div class="stat-label">غرف مشغولة</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📋 قائمة الغرف</div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>🔢 الرقم</th><th>🏷️ النوع</th><th>🏢 القسم</th><th>👥 السعة</th><th>📋 الحالة</th><th>👤 المريض</th></tr>
+                </thead>
+                <tbody>
+                    {% for r in rooms %}
+                    <tr>
+                        <td><span class="badge badge-primary" style="font-size:16px;">🏠 {{ r.room_number }}</span></td>
+                        <td>
+                            {% if r.room_type == 'خاصة' %}
+                            <span class="badge badge-purple">⭐ خاصة</span>
+                            {% else %}
+                            <span class="badge badge-info">{{ r.room_type or 'عامة' }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ r.department_name or '-' }}</td>
+                        <td>{{ r.capacity }} سرير</td>
+                        <td>
+                            {% if r.status == 'available' %}
+                            <span class="badge badge-success">✅ متاحة</span>
+                            {% elif r.status == 'occupied' %}
+                            <span class="badge badge-danger">🚫 مشغولة</span>
+                            {% else %}
+                            <span class="badge badge-warning">🔧 {{ r.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ r.patient_name or '👤 شاغر' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6"><div class="empty-state"><p>🛏️ لا توجد غرف</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

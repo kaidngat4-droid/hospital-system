@@ -1,0 +1,16 @@
+[Unit]
+Description=Hospital Management System
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/hospital-system
+ExecStart=/usr/bin/gunicorn --config gunicorn_config.py app:app
+Restart=always
+RestartSec=5
+StandardOutput=append:/root/hospital-system/logs/service.log
+StandardError=append:/root/hospital-system/logs/service-error.log
+
+[Install]
+WantedBy=multi-user.target

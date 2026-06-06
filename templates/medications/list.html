@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}💊 الأدوية{% endblock %}
+{% block page_title %}💊 إدارة الأدوية والمخزون{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- إحصائيات المخزون -->
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon">💊</div>
+            <div class="stat-number">{{ medications|length }}</div>
+            <div class="stat-label">إجمالي الأدوية</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-number">{{ medications|selectattr('stock_quantity', 'lt', 50)|list|length }}</div>
+            <div class="stat-label">مخزون منخفض</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon">🚫</div>
+            <div class="stat-number">{{ medications|selectattr('stock_quantity', 'eq', 0)|list|length }}</div>
+            <div class="stat-label">نفذ من المخزون</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📋 قائمة الأدوية</div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>💊 الدواء</th>
+                        <th>📝 الاسم العلمي</th>
+                        <th>📂 الفئة</th>
+                        <th>📦 الشكل</th>
+                        <th>📊 المخزون</th>
+                        <th>💰 السعر</th>
+                        <th>📅 الصلاحية</th>
+                        <th>⚡ تحديث</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in medications %}
+                    <tr>
+                        <td><strong>{{ m.name }}</strong></td>
+                        <td><small style="color:#666;">{{ m.generic_name or '-' }}</small></td>
+                        <td><span class="badge badge-info">{{ m.category or '-' }}</span></td>
+                        <td>{{ m.dosage_form or '-' }}</td>
+                        <td>
+                            {% if m.stock_quantity < 50 %}
+                            <span class="badge badge-danger">⚠️ {{ m.stock_quantity }}</span>
+                            {% elif m.stock_quantity < 100 %}
+                            <span class="badge badge-warning">{{ m.stock_quantity }}</span>
+                            {% else %}
+                            <span class="badge badge-success">{{ m.stock_quantity }}</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ m.unit_price or 0 }} ريال</strong></td>
+                        <td><span class="badge badge-info">📅 {{ m.expiry_date or '-' }}</span></td>
+                        <td>
+                            <form method="POST" action="/medications/{{ m.id }}/update-stock" style="display:flex; gap:4px; align-items:center;">
+                                <input type="number" name="quantity" value="0" style="width:60px; padding:6px; border:1px solid #ddd; border-radius:5px; font-size:12px;">
+                                <button type="submit" class="btn btn-sm btn-success">➕</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8"><div class="empty-state"><p>💊 لا توجد أدوية</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}📊 لوحة التحكم{% endblock %}
+{% block page_title %}📊 لوحة التحكم التفاعلية{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- إحصائيات -->
+    <div class="stats-grid">
+        <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-number">{{ stats.total_patients }}</div><div class="stat-label">المرضى</div></div>
+        <div class="stat-card green"><div class="stat-icon">👨‍⚕️</div><div class="stat-number">{{ stats.total_doctors }}</div><div class="stat-label">الأطباء</div></div>
+        <div class="stat-card orange"><div class="stat-icon">📅</div><div class="stat-number">{{ stats.today_appointments }}</div><div class="stat-label">مواعيد اليوم</div></div>
+        <div class="stat-card red"><div class="stat-icon">🏥</div><div class="stat-number">{{ stats.active_visits }}</div><div class="stat-label">زيارات نشطة</div></div>
+        <div class="stat-card purple"><div class="stat-icon">🏨</div><div class="stat-number">{{ stats.active_admissions }}</div><div class="stat-label">مرضى مقيمين</div></div>
+        <div class="stat-card teal"><div class="stat-icon">🛏️</div><div class="stat-number">{{ stats.available_rooms }}</div><div class="stat-label">غرف متاحة</div></div>
+        <div class="stat-card pink"><div class="stat-icon">💰</div><div class="stat-number">{{ stats.pending_payments }}</div><div class="stat-label">ريال معلقة</div></div>
+        <div class="stat-card indigo"><div class="stat-icon">⚠️</div><div class="stat-number">{{ stats.low_stock }}</div><div class="stat-label">أدوية منخفضة</div></div>
+    </div>
+
+    <!-- تنبيهات سريعة -->
+    {% if stats.low_stock > 0 or stats.pending_lab_tests > 0 or stats.scheduled_operations > 0 %}
+    <div class="card" style="background: linear-gradient(135deg, #fff3e0, #ffe0b2); border-right: 4px solid #fb8c00;">
+        <div class="d-flex align-center gap-2">
+            <span style="font-size:24px;">🔔</span>
+            <div>
+                <strong>تنبيهات:</strong>
+                {% if stats.low_stock > 0 %}<span class="badge badge-danger">⚠️ {{ stats.low_stock }} أدوية منخفضة</span>{% endif %}
+                {% if stats.pending_lab_tests > 0 %}<span class="badge badge-warning">🧪 {{ stats.pending_lab_tests }} تحليل معلق</span>{% endif %}
+                {% if stats.scheduled_operations > 0 %}<span class="badge badge-info">🔪 {{ stats.scheduled_operations }} عملية مجدولة</span>{% endif %}
+                <a href="/notifications" class="btn btn-sm btn-warning">عرض الكل</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- مواعيد اليوم -->
+    <div class="card">
+        <div class="card-title">📅 مواعيد اليوم</div>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>🕐 الوقت</th><th>👤 المريض</th><th>👨‍⚕️ الطبيب</th><th>📋 الحالة</th><th>⚡ إجراء</th></tr></thead>
+                <tbody>
+                    {% for app in today_appointments %}
+                    <tr>
+                        <td><span class="badge badge-primary">{{ app.appointment_time }}</span></td>
+                        <td>{{ app.patient_name }}</td>
+                        <td>{{ app.doctor_name }}</td>
+                        <td>
+                            {% if app.status == 'scheduled' %}<span class="badge badge-warning">⏳ مجدول</span>
+                            {% elif app.status == 'completed' %}<span class="badge badge-success">✅ مكتمل</span>
+                            {% else %}<span class="badge badge-danger">❌ ملغي</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if app.status == 'scheduled' %}
+                            <a href="/visits/add?patient_id={{ app.patient_id }}" class="btn btn-sm btn-success">🏥 زيارة</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5"><div class="empty-state"><p>🎉 لا توجد مواعيد اليوم</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

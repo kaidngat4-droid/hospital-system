@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}📅 المواعيد - نظام المستشفى{% endblock %}
+{% block page_title %}📅 إدارة المواعيد{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+            <form method="GET" class="d-flex gap-2 align-center">
+                <input type="date" name="date" class="form-control" value="{{ date_filter }}" onchange="this.form.submit()" style="width:auto;">
+                <select name="status" class="form-control" onchange="this.form.submit()" style="width:auto;">
+                    <option value="">📋 جميع الحالات</option>
+                    <option value="scheduled" {% if status == 'scheduled' %}selected{% endif %}>⏳ مجدول</option>
+                    <option value="completed" {% if status == 'completed' %}selected{% endif %}>✅ مكتمل</option>
+                    <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>❌ ملغي</option>
+                </select>
+            </form>
+            <button onclick="document.getElementById('addForm').style.display='block'" class="btn btn-success">
+                ➕ حجز موعد جديد
+            </button>
+        </div>
+
+        <!-- نموذج إضافة موعد -->
+        <div id="addForm" style="display:none;" class="card mb-3" style="background:#f8f9fa;">
+            <div class="card-title">➕ حجز موعد جديد</div>
+            <form method="POST" action="/appointments/add">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>👤 المريض *</label>
+                        <select name="patient_id" class="form-control" required>
+                            <option value="">🔽 اختر المريض...</option>
+                            {% for p in patients %}
+                            <option value="{{ p.id }}">{{ p.patient_id }} - {{ p.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>👨‍⚕️ الطبيب *</label>
+                        <select name="doctor_id" class="form-control" required>
+                            <option value="">🔽 اختر الطبيب...</option>
+                            {% for d in doctors %}
+                            <option value="{{ d.id }}">{{ d.full_name }} - {{ d.specialty }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>📅 التاريخ *</label>
+                        <input type="date" name="appointment_date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>🕐 الوقت *</label>
+                        <input type="time" name="appointment_time" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>📝 ملاحظات</label>
+                    <textarea name="notes" class="form-control" placeholder="أي ملاحظات إضافية..."></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">💾 حفظ الموعد</button>
+                    <button type="button" onclick="document.getElementById('addForm').style.display='none'" class="btn btn-outline">❌ إلغاء</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- جدول المواعيد -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>🕐 الوقت</th>
+                        <th>👤 المريض</th>
+                        <th>👨‍⚕️ الطبيب</th>
+                        <th>📝 ملاحظات</th>
+                        <th>📋 الحالة</th>
+                        <th>⚡ إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in appointments %}
+                    <tr>
+                        <td><span class="badge badge-primary">{{ app.appointment_time }}</span></td>
+                        <td>
+                            <strong>{{ app.patient_name }}</strong><br>
+                            <small style="color:#666;">{{ app.patient_id }}</small>
+                        </td>
+                        <td>{{ app.doctor_name }}</td>
+                        <td>{{ app.notes or '-' }}</td>
+                        <td>
+                            {% if app.status == 'scheduled' %}
+                            <span class="badge badge-warning">⏳ مجدول</span>
+                            {% elif app.status == 'completed' %}
+                            <span class="badge badge-success">✅ مكتمل</span>
+                            {% elif app.status == 'cancelled' %}
+                            <span class="badge badge-danger">❌ ملغي</span>
+                            {% else %}
+                            <span class="badge badge-info">{{ app.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if app.status == 'scheduled' %}
+                            <form method="POST" action="/appointments/{{ app.id }}/status" style="display:inline;">
+                                <input type="hidden" name="status" value="completed">
+                                <button type="submit" class="btn btn-sm btn-success" title="إكمال">✅</button>
+                            </form>
+                            <form method="POST" action="/appointments/{{ app.id }}/status" style="display:inline;">
+                                <input type="hidden" name="status" value="cancelled">
+                                <button type="submit" class="btn btn-sm btn-danger" title="إلغاء">❌</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <p>📅 لا توجد مواعيد لهذا اليوم</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

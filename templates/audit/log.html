@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}📋 سجل التدقيق{% endblock %}
+{% block page_title %}📋 سجل التدقيق (Audit Log){% endblock %}
+
+{% block extra_css %}
+<style>
+.audit-timeline {
+    position: relative;
+    padding-right: 40px;
+}
+.audit-timeline::before {
+    content: '';
+    position: absolute;
+    right: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, #1a73e8, #e0e0e0);
+}
+.audit-entry {
+    position: relative;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    transition: all 0.2s ease;
+}
+.audit-entry:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    transform: translateX(-4px);
+}
+.audit-entry::before {
+    content: '';
+    position: absolute;
+    right: -29px;
+    top: 20px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 0 2px #1a73e8;
+}
+.audit-entry.login::before { background: #00c853; box-shadow: 0 0 0 2px #00c853; }
+.audit-entry.logout::before { background: #ff9800; box-shadow: 0 0 0 2px #ff9800; }
+.audit-entry.create::before { background: #1a73e8; box-shadow: 0 0 0 2px #1a73e8; }
+.audit-entry.update::before { background: #7c4dff; box-shadow: 0 0 0 2px #7c4dff; }
+.audit-entry.delete::before { background: #e53935; box-shadow: 0 0 0 2px #e53935; }
+.audit-entry.error::before { background: #e53935; box-shadow: 0 0 0 2px #e53935; }
+
+.audit-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+.audit-icon.login { background: #e8f5e9; color: #00c853; }
+.audit-icon.logout { background: #fff3e0; color: #ff9800; }
+.audit-icon.create { background: #e3f2fd; color: #1a73e8; }
+.audit-icon.update { background: #ede7f6; color: #7c4dff; }
+.audit-icon.delete { background: #ffebee; color: #e53935; }
+
+.audit-meta {
+    font-size: 12px;
+    color: #999;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.audit-changes {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #f5f5f5;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: monospace;
+    display: none;
+}
+.audit-changes.show { display: block; }
+
+.filter-bar {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- إحصائيات -->
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon">📋</div>
+            <div class="stat-number">{{ stats.total }}</div>
+            <div class="stat-label">إجمالي السجلات</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">📅</div>
+            <div class="stat-number">{{ stats.today }}</div>
+            <div class="stat-label">اليوم</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-icon">👥</div>
+            <div class="stat-number">{{ stats.by_user|length }}</div>
+            <div class="stat-label">مستخدمين نشطين</div>
+        </div>
+    </div>
+
+    <!-- فلتر البحث -->
+    <div class="filter-bar">
+        <form method="GET" class="d-flex gap-2 flex-wrap align-end">
+            <div class="form-group" style="margin:0;">
+                <label>👤 المستخدم</label>
+                <select name="user_id" class="form-control" style="width:auto;">
+                    <option value="">الكل</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}" {% if filters.user_id == user.id|string %}selected{% endif %}>{{ user.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label>📂 النوع</label>
+                <select name="module" class="form-control" style="width:auto;">
+                    <option value="">الكل</option>
+                    {% for mod in modules %}
+                    <option value="{{ mod }}" {% if filters.module == mod %}selected{% endif %}>{{ mod }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label>📅 من</label>
+                <input type="date" name="date_from" class="form-control" value="{{ filters.date_from or '' }}" style="width:auto;">
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label>📅 إلى</label>
+                <input type="date" name="date_to" class="form-control" value="{{ filters.date_to or '' }}" style="width:auto;">
+            </div>
+            <button type="submit" class="btn btn-primary">🔍 بحث</button>
+            <a href="/audit" class="btn btn-outline">🔄 مسح</a>
+        </form>
+    </div>
+
+    <!-- سجل التدقيق -->
+    <div class="audit-timeline">
+        {% for log in logs %}
+        <div class="audit-entry {{ log.action }}">
+            <div class="d-flex gap-3 align-start">
+                <div class="audit-icon {{ log.action }}">
+                    {% if log.action == 'login' %}🔑
+                    {% elif log.action == 'logout' %}🚪
+                    {% elif 'create' in log.action or 'add' in log.action %}➕
+                    {% elif 'update' in log.action or 'edit' in log.action %}✏️
+                    {% elif 'delete' in log.action or 'remove' in log.action %}🗑️
+                    {% else %}📝{% endif %}
+                </div>
+                <div style="flex:1;">
+                    <div class="d-flex justify-between align-center flex-wrap gap-2">
+                        <strong>{{ log.action }}</strong>
+                        <span class="badge badge-{{ 'success' if log.action=='login' else 'info' }}">{{ log.module }}</span>
+                    </div>
+                    <p style="margin:4px 0; color:#666;">{{ log.details or 'لا توجد تفاصيل' }}</p>
+                    <div class="audit-meta">
+                        <span>👤 {{ log.user_name or 'نظام' }}</span>
+                        <span>📅 {{ log.created_at[:19] if log.created_at else '-' }}</span>
+                        {% if log.ip_address %}<span>🌐 {{ log.ip_address }}</span>{% endif %}
+                        {% if log.record_id %}<span>🔢 #{{ log.record_id }}</span>{% endif %}
+                    </div>
+                    {% if log.old_values or log.new_values %}
+                    <button class="btn btn-sm btn-outline mt-1" onclick="this.nextElementSibling.classList.toggle('show')">👁️ عرض التغييرات</button>
+                    <div class="audit-changes">
+                        {% if log.old_values %}<div style="color:#e53935;">❌ القديم: {{ log.old_values[:200] }}</div>{% endif %}
+                        {% if log.new_values %}<div style="color:#00c853;">✅ الجديد: {{ log.new_values[:200] }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state" style="text-align:center; padding:40px;">
+            <div style="font-size:48px;">📋</div>
+            <p>لا توجد سجلات تدقيق</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="pagination mt-3">
+        {% if page > 1 %}
+        <a href="?page={{ page-1 }}{% for k,v in filters.items() %}{% if v %}&{{ k }}={{ v }}{% endif %}{% endfor %}">◀ السابق</a>
+        {% endif %}
+        <span class="current">صفحة {{ page }} من {{ total_pages }}</span>
+        {% if page < total_pages %}
+        <a href="?page={{ page+1 }}{% for k,v in filters.items() %}{% if v %}&{{ k }}={{ v }}{% endif %}{% endfor %}">التالي ▶</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- إحصائيات إضافية -->
+    <div class="form-row mt-3">
+        <div class="card">
+            <div class="card-title">📊 الأنشطة الأكثر</div>
+            <table>
+                <thead><tr><th>النشاط</th><th>العدد</th></tr></thead>
+                <tbody>
+                    {% for act in stats.by_action[:5] %}
+                    <tr><td>{{ act[0] }}</td><td><span class="badge badge-primary">{{ act[1] }}</span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card">
+            <div class="card-title">👥 المستخدمين الأكثر نشاطاً</div>
+            <table>
+                <thead><tr><th>المستخدم</th><th>النشاطات</th></tr></thead>
+                <tbody>
+                    {% for user in stats.by_user[:5] %}
+                    <tr><td>{{ user[0] }}</td><td><span class="badge badge-info">{{ user[1] }}</span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

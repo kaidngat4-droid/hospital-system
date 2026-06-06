@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}🧪 التحاليل المخبرية{% endblock %}
+{% block page_title %}🧪 التحاليل المخبرية{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="stats-grid">
+        <div class="stat-card blue"><div class="stat-icon">🧪</div><div class="stat-number">{{ stats.total or 0 }}</div><div class="stat-label">إجمالي التحاليل</div></div>
+        <div class="stat-card orange"><div class="stat-icon">⏳</div><div class="stat-number">{{ stats.pending or 0 }}</div><div class="stat-label">معلقة</div></div>
+        <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-number">{{ stats.completed or 0 }}</div><div class="stat-label">مكتملة</div></div>
+    </div>
+
+    <div class="card">
+        <div class="d-flex justify-between align-center mb-3">
+            <div class="card-title" style="margin:0;">📋 قائمة التحاليل</div>
+            <div class="d-flex gap-2">
+                <a href="/lab-tests" class="btn btn-sm btn-info">📋 الكل</a>
+                <a href="/lab-tests?status=pending" class="btn btn-sm btn-warning">⏳ معلقة</a>
+                <a href="/lab-tests?status=completed" class="btn btn-sm btn-success">✅ مكتملة</a>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead><tr><th>🧪 التحليل</th><th>👤 المريض</th><th>📂 الفئة</th><th>📅 التاريخ</th><th>📊 النتيجة</th><th>📋 الحالة</th><th>⚡ إجراء</th></tr></thead>
+                <tbody>
+                    {% for lt in lab_tests %}
+                    <tr>
+                        <td><strong>{{ lt.test_name }}</strong></td>
+                        <td>{{ lt.patient_name }}</td>
+                        <td><span class="badge badge-info">{{ lt.test_category or '-' }}</span></td>
+                        <td>{{ lt.test_date or '-' }}</td>
+                        <td>{{ lt.result or '⏳' }}</td>
+                        <td>
+                            {% if lt.status == 'pending' %}<span class="badge badge-warning">⏳ معلق</span>
+                            {% elif lt.status == 'completed' %}<span class="badge badge-success">✅ مكتمل</span>
+                            {% else %}<span class="badge badge-info">{{ lt.status }}</span>{% endif %}
+                        </td>
+                        <td><a href="/lab-tests/{{ lt.id }}" class="btn btn-sm btn-primary">👁️ عرض</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7"><div class="empty-state"><p>🧪 لا توجد تحاليل</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

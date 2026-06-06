@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+{% block title %}📅 تقويم المواعيد{% endblock %}
+{% block page_title %}📅 تقويم المواعيد التفاعلي{% endblock %}
+
+{% block extra_css %}
+<style>
+.calendar-container {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+.calendar-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1a73e8;
+    margin: 0;
+}
+.calendar-nav {
+    display: flex;
+    gap: 8px;
+}
+.calendar-nav button {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.2s;
+}
+.calendar-nav button:hover {
+    background: #e3f2fd;
+    border-color: #1a73e8;
+    color: #1a73e8;
+}
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+.calendar-day-header {
+    text-align: center;
+    font-weight: 700;
+    color: #666;
+    padding: 12px 4px;
+    font-size: 14px;
+}
+.calendar-day {
+    min-height: 100px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+.calendar-day:hover {
+    background: #f5f5f5;
+    border-color: #1a73e8;
+}
+.calendar-day.today {
+    background: #e3f2fd;
+    border-color: #1a73e8;
+}
+.calendar-day.other-month {
+    opacity: 0.3;
+}
+.calendar-day .day-number {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+}
+.calendar-day.today .day-number {
+    background: #1a73e8;
+    color: white;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+.calendar-day .appointment-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin: 2px;
+}
+.appointment-dot.scheduled { background: #fb8c00; }
+.appointment-dot.completed { background: #00c853; }
+.appointment-dot.cancelled { background: #e53935; }
+.calendar-day .appointment-count {
+    font-size: 11px;
+    color: #666;
+    margin-top: 4px;
+}
+
+/* Modal */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal-content {
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.modal-close {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: #f5f5f5;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+}
+.appointment-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: #f8f9fa;
+    transition: all 0.2s;
+}
+.appointment-item:hover { background: #e3f2fd; }
+.appointment-time {
+    font-weight: 700;
+    color: #1a73e8;
+    min-width: 50px;
+}
+
+/* View selector */
+.view-selector {
+    display: flex;
+    gap: 4px;
+    background: #f5f5f5;
+    padding: 4px;
+    border-radius: 8px;
+}
+.view-btn {
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.view-btn.active {
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    color: #1a73e8;
+}
+
+@media (max-width: 768px) {
+    .calendar-day { min-height: 60px; padding: 4px; }
+    .calendar-day .day-number { font-size: 12px; }
+    .calendar-grid { gap: 2px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="calendar-container">
+        <!-- رأس التقويم -->
+        <div class="calendar-header">
+            <div class="d-flex align-center gap-3">
+                <h2 id="monthYear">يناير 2026</h2>
+                <div class="view-selector">
+                    <button class="view-btn active" onclick="changeView('month')">📅 شهر</button>
+                    <button class="view-btn" onclick="changeView('week')">📋 أسبوع</button>
+                    <button class="view-btn" onclick="changeView('day')">☀️ يوم</button>
+                </div>
+            </div>
+            <div class="d-flex align-center gap-3">
+                <div class="calendar-nav">
+                    <button onclick="navigate(-1)" title="السابق">◀</button>
+                    <button onclick="navigate(0)" class="btn btn-sm btn-primary" style="font-size:12px;">اليوم</button>
+                    <button onclick="navigate(1)" title="التالي">▶</button>
+                </div>
+                <button onclick="document.getElementById('addForm').style.display='block'" class="btn btn-success">➕ موعد</button>
+            </div>
+        </div>
+
+        <!-- التقويم -->
+        <div id="calendarView">
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+    </div>
+
+    <!-- إحصائيات -->
+    <div class="stats-grid mt-3">
+        <div class="stat-card blue">
+            <div class="stat-icon">📅</div>
+            <div class="stat-number" id="totalApps">--</div>
+            <div class="stat-label">مواعيد الشهر</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-number" id="pendingApps">--</div>
+            <div class="stat-label">مجدولة</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-number" id="completedApps">--</div>
+            <div class="stat-label">مكتملة</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon">❌</div>
+            <div class="stat-number" id="cancelledApps">--</div>
+            <div class="stat-label">ملغاة</div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal عرض مواعيد اليوم -->
+<div class="modal-overlay" id="dayModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalDate">مواعيد اليوم</h3>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div id="modalAppointments"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentDate = new Date();
+let currentView = 'month';
+let appointments = {{ appointments_json|safe }};
+
+// تحويل المواعيد إلى كائن مفهرس
+let appointmentsByDate = {};
+appointments.forEach(app => {
+    if (!appointmentsByDate[app.appointment_date]) {
+        appointmentsByDate[app.appointment_date] = [];
+    }
+    appointmentsByDate[app.appointment_date].push(app);
+});
+
+function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    
+    document.getElementById('monthYear').textContent = 
+        new Date(year, month).toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' });
+    
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = new Date().toISOString().split('T')[0];
+    
+    let html = '';
+    
+    // أسماء الأيام
+    const dayNames = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    dayNames.forEach(d => {
+        html += `<div class="calendar-day-header">${d}</div>`;
+    });
+    
+    // تعديل firstDay للتقويم العربي (يبدأ الأحد)
+    let startDay = firstDay;
+    
+    // أيام الشهر السابق
+    for (let i = 0; i < startDay; i++) {
+        html += '<div class="calendar-day other-month"></div>';
+    }
+    
+    // أيام الشهر الحالي
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const isToday = dateStr === today;
+        const dayApps = appointmentsByDate[dateStr] || [];
+        
+        let dots = '';
+        let scheduled = 0, completed = 0, cancelled = 0;
+        dayApps.forEach(app => {
+            if (app.status === 'scheduled') scheduled++;
+            else if (app.status === 'completed') completed++;
+            else cancelled++;
+        });
+        if (scheduled > 0) dots += '<span class="appointment-dot scheduled"></span>';
+        if (completed > 0) dots += '<span class="appointment-dot completed"></span>';
+        if (cancelled > 0) dots += '<span class="appointment-dot cancelled"></span>';
+        
+        let countText = '';
+        if (dayApps.length > 0) {
+            countText = `<div class="appointment-count">${dayApps.length} موعد</div>`;
+        }
+        
+        html += `
+            <div class="calendar-day ${isToday ? 'today' : ''}" onclick="showDayAppointments('${dateStr}')">
+                <div class="day-number">${day}</div>
+                ${dots}
+                ${countText}
+            </div>`;
+    }
+    
+    document.getElementById('calendarGrid').innerHTML = html;
+    updateStats();
+}
+
+function updateStats() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    let total = 0, scheduled = 0, completed = 0, cancelled = 0;
+    
+    Object.keys(appointmentsByDate).forEach(date => {
+        const d = new Date(date);
+        if (d.getFullYear() === year && d.getMonth() === month) {
+            appointmentsByDate[date].forEach(app => {
+                total++;
+                if (app.status === 'scheduled') scheduled++;
+                else if (app.status === 'completed') completed++;
+                else cancelled++;
+            });
+        }
+    });
+    
+    document.getElementById('totalApps').textContent = total;
+    document.getElementById('pendingApps').textContent = scheduled;
+    document.getElementById('completedApps').textContent = completed;
+    document.getElementById('cancelledApps').textContent = cancelled;
+}
+
+function showDayAppointments(date) {
+    const apps = appointmentsByDate[date] || [];
+    const d = new Date(date);
+    const dateStr = d.toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    
+    document.getElementById('modalDate').textContent = '📅 ' + dateStr;
+    
+    let html = '';
+    if (apps.length === 0) {
+        html = '<p style="text-align:center;color:#666;">لا توجد مواعيد في هذا اليوم</p>';
+    } else {
+        apps.forEach(app => {
+            const statusClass = app.status === 'scheduled' ? 'warning' : 
+                              app.status === 'completed' ? 'success' : 'danger';
+            const statusIcon = app.status === 'scheduled' ? '⏳' : 
+                             app.status === 'completed' ? '✅' : '❌';
+            html += `
+                <div class="appointment-item">
+                    <div class="appointment-time">${app.appointment_time || '--:--'}</div>
+                    <div style="flex:1;">
+                        <strong>${app.patient_name}</strong>
+                        <br><small style="color:#666;">${app.doctor_name}</small>
+                    </div>
+                    <span class="badge badge-${statusClass}">${statusIcon} ${app.status}</span>
+                </div>`;
+        });
+    }
+    
+    document.getElementById('modalAppointments').innerHTML = html;
+    document.getElementById('dayModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('dayModal').classList.remove('active');
+}
+
+function navigate(direction) {
+    if (direction === 0) {
+        currentDate = new Date();
+    } else {
+        currentDate.setMonth(currentDate.getMonth() + direction);
+    }
+    renderCalendar();
+}
+
+function changeView(view) {
+    currentView = view;
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    // يمكن إضافة عرض أسبوعي ويومي لاحقاً
+    renderCalendar();
+}
+
+// إغلاق المودال بالنقر خارجه
+document.getElementById('dayModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// تهيئة
+renderCalendar();
+</script>
+{% endblock %}

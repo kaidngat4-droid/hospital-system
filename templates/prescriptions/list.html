@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}💊 الوصفات الإلكترونية{% endblock %}
+{% block page_title %}💊 الوصفات الإلكترونية{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="card">
+        <div class="d-flex justify-between align-center mb-3">
+            <div class="card-title" style="margin:0;">📋 الوصفات ({{ prescriptions|length }})</div>
+            <a href="/prescriptions/create" class="btn btn-success">➕ وصفة جديدة</a>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead><tr><th>🔢 الكود</th><th>👤 المريض</th><th>👨‍⚕️ الطبيب</th><th>📅 التاريخ</th><th>📋 الحالة</th><th>⚡ إجراء</th></tr></thead>
+                <tbody>
+                    {% for p in prescriptions %}
+                    <tr>
+                        <td><span class="badge badge-primary">{{ p.prescription_code }}</span></td>
+                        <td>{{ p.patient_name }}</td>
+                        <td>{{ p.doctor_name }}</td>
+                        <td>{{ p.created_at[:10] if p.created_at else '-' }}</td>
+                        <td>
+                            {% if p.status == 'active' %}
+                            <span class="badge badge-success">✅ نشط</span>
+                            {% else %}
+                            <span class="badge badge-info">{{ p.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="/prescriptions/{{ p.id }}" class="btn btn-sm btn-primary">👁️ عرض</a>
+                            <a href="/prescriptions/{{ p.id }}/print" class="btn btn-sm btn-info" target="_blank">🖨️ طباعة</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6"><div class="empty-state"><p>💊 لا توجد وصفات</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
